@@ -497,7 +497,13 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
                         </div>
                         <div className="text-[11px] text-slate-400 tabular-nums">
                           {w.date} · {formatClock(w.durationSec)}
-                          {w.distanceMeters ? ` · ${formatDistance(w.distanceMeters)}` : ''}
+                          {w.type === 'cardio' && (
+                            <span className="font-semibold text-emerald-300">
+                              {' '}
+                              · {formatDistance(w.distanceMeters ?? 0)}
+                            </span>
+                          )}
+                          {w.avgPaceSecPerKm ? ` · ${formatPace(w.avgPaceSecPerKm)}/km` : ''}
                           {w.addedWeightKg ? ` · +${w.addedWeightKg} kg` : ''}
                         </div>
                       </div>

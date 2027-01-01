@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 import type { DifficultyRating } from '../store/types';
-import { buildRenfoSteps, type TempoConfig } from '../data/workouts';
+import { buildRenfoSteps, RENFO_CHAMBRE_BLOCKS, type TempoConfig } from '../data/workouts';
 import { ExerciseVisual } from '../components/ExerciseVisual';
 import { ExerciseGuideModal } from '../components/ExerciseGuideModal';
 import { CircularTimer, formatClock } from '../components/CircularTimer';
@@ -196,6 +196,8 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
 
   const currentTempoState = tempoSeq.length > 0 ? tempoSeq[tempoIdx % tempoSeq.length] : null;
   const progressPct = Math.round(((stepIndex + (finished ? 1 : 0)) / Math.max(1, steps.length)) * 100);
+  const blockNumber =
+    Math.max(1, RENFO_CHAMBRE_BLOCKS.findIndex((b) => b.id === currentStep?.blockId) + 1);
 
   const handleAdjustTimer = (delta: number) => {
     if (!isTimed) return;
@@ -390,11 +392,30 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
           </button>
 
           <div className="text-center min-w-0">
-            <div className="truncate text-xs font-bold uppercase tracking-wider text-emerald-400">
-              {currentStep.blockTitle}
+            <div className="truncate text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+              Bloc {blockNumber}/{RENFO_CHAMBRE_BLOCKS.length} · {currentStep.blockTitle}
             </div>
-            <div className="tabular-nums text-[11px] text-slate-400">
-              Tour {currentStep.round}/{currentStep.totalRounds} · {formatClock(elapsedSec)}
+            <div className="mt-0.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-400 tabular-nums">
+              {currentStep.totalRounds > 1 ? (
+                <>
+                  <span>
+                    Tour {currentStep.round}/{currentStep.totalRounds}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    {Array.from({ length: currentStep.totalRounds }).map((_, i) => (
+                      <span
+                        key={i}
+                        className={`h-1.5 w-3 rounded-full transition-colors ${
+                          i < currentStep.round ? 'bg-emerald-400' : 'bg-[#26344A]'
+                        }`}
+                      />
+                    ))}
+                  </span>
+                </>
+              ) : (
+                <span>Séquence unique</span>
+              )}
+              <span>· {formatClock(elapsedSec)}</span>
             </div>
           </div>
 
@@ -441,8 +462,8 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
               <Lock className={`h-3 w-3 ${wakeLocked ? 'text-emerald-400' : 'text-slate-500'}`} />
               {wakeLocked ? 'Écran maintenu actif' : 'Mode écran actif prêt'}
             </span>
-            <span className="tabular-nums">
-              Étape {stepIndex + 1}/{steps.length}
+            <span className="tabular-nums font-semibold text-slate-400">
+              {progressPct}% de la séance
             </span>
           </div>
         </div>

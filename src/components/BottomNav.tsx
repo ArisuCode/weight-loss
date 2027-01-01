@@ -23,11 +23,11 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
   };
 
   return (
-    <nav
-      aria-label="Navigation principale"
-      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-[#1F2A3C] bg-[#090D14]/92 backdrop-blur-xl safe-bottom"
-    >
-      <div className="grid grid-cols-4 px-2 pt-2">
+    <div className="pointer-events-none fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 px-3 safe-bottom">
+      <nav
+        aria-label="Navigation principale"
+        className="pointer-events-auto mb-2 grid grid-cols-4 rounded-2xl border border-white/[0.09] bg-[#0D1420]/90 p-1.5 shadow-[0_18px_42px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl"
+      >
         {TABS.map(({ id, label, Icon }) => {
           const isActive = activeTab === id;
           return (
@@ -35,26 +35,25 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
               key={id}
               type="button"
               onClick={() => handleSelect(id)}
-              className="relative flex flex-col items-center gap-1 rounded-xl py-1.5 transition-colors active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+              className="relative flex flex-col items-center gap-1 rounded-xl py-2 transition-transform active:scale-92 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
               aria-current={isActive ? 'page' : undefined}
             >
               {isActive && (
                 <motion.div
-                  layoutId="bottomNavPill"
-                  transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                  className="absolute -top-2 h-0.5 w-8 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.75)]"
+                  layoutId="bottomDockActive"
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                  className="absolute inset-0 rounded-xl border border-emerald-400/30 bg-gradient-to-b from-emerald-500/20 to-emerald-500/[0.06] shadow-[0_0_20px_-4px_rgba(16,185,129,0.45)]"
                 />
               )}
-              <div
-                className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                  isActive ? 'bg-emerald-500/15 text-emerald-400' : 'text-slate-400'
-                }`}
-              >
-                <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.3 : 1.8} />
-              </div>
-              <span
-                className={`text-[11px] font-medium leading-none tracking-tight ${
+              <Icon
+                className={`relative z-10 h-[19px] w-[19px] transition-colors ${
                   isActive ? 'text-emerald-300' : 'text-slate-400'
+                }`}
+                strokeWidth={isActive ? 2.4 : 1.8}
+              />
+              <span
+                className={`relative z-10 text-[10px] font-bold leading-none tracking-tight transition-colors ${
+                  isActive ? 'text-emerald-200' : 'text-slate-400'
                 }`}
               >
                 {label}
@@ -62,7 +61,7 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
             </button>
           );
         })}
-      </div>
-    </nav>
+      </nav>
+    </div>
   );
 }

@@ -24,110 +24,127 @@ interface ExerciseVisualProps {
 }
 
 /**
- * Sculpted anatomical vector silhouettes matching the exact palette, proportions,
- * contour strokes, and segmented emerald muscle styling of the PNG exercise set.
- * Palette sampled directly from the PNG set:
- *   bg: #0A0F15 | body: #313E4F | depth limb: #253040 | stroke: #65768C
- *   muscle: #19B681 | highlight: #2DD49A | muscle divider: #0E4D3A
+ * Illustrated athletic male character SVGs modeled directly after the user's
+ * preferred `superman_pull.png` character style:
+ *   - Styled short dark hair (#394456)
+ *   - Muscular shaded metallic-slate anatomy (#5C6B7F / #465366 / #2E3847)
+ *   - Athletic dark charcoal shorts (#2B3342)
+ *   - Striated glowing emerald muscles (#19B681 / #5EEAD4 / #0D5942)
  */
-function SculptedAnatomicalSvg({ visualKey }: { visualKey: ExerciseVisualKey }) {
+function AthleticCharacterSvg({ visualKey }: { visualKey: ExerciseVisualKey }) {
   const bg = '#0A0F15';
-  const body = '#313E4F';
-  const depth = '#242F3E';
-  const stroke = '#687990';
-  const innerLine = '#1D2735';
+  const skinLight = '#637388';
+  const skinMid = '#4A586C';
+  const skinShadow = '#323D4D';
+  const hair = '#394456';
+  const shorts = '#2B3442';
+  const outline = '#18202C';
   const emerald = '#19B681';
-  const emeraldHi = '#32D89E';
-  const emeraldDark = '#0D523D';
+  const emeraldHi = '#5EEAD4';
+  const emeraldFiber = '#0D5942';
 
   if (visualKey === 'quad_stretch') {
     return (
       <svg viewBox="0 0 256 256" className="h-full w-full select-none" role="img" aria-label="Étirement quadriceps">
         <rect width="256" height="256" fill={bg} />
 
-        {/* Back supporting leg (depth layer, standing straight) */}
+        {/* Back supporting leg (muscular slate standing leg + foot) */}
         <path
-          d="M111 124 L106 168 L103 206 C103 212 103 218 102 222 L92 225 C86 226 83 229 84 233 L115 233 C119 233 121 230 121 225 L121 214 L123 172 L127 126 Z"
-          fill={depth}
-          stroke={stroke}
-          strokeWidth="1.8"
+          d="M111 130 L106 174 L103 212 L90 225 C86 229 88 234 94 234 L118 234 C122 234 123 230 122 224 L123 176 L128 130 Z"
+          fill={skinShadow}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
         />
 
         {/* Back arm extended forward slightly for balance */}
         <path
-          d="M110 74 L92 94 L78 108 C75 111 77 116 82 114 L98 102 L114 86 Z"
-          fill={depth}
-          stroke={stroke}
+          d="M111 76 L92 96 L79 112 C76 116 80 120 85 117 L100 104 L116 88 Z"
+          fill={skinShadow}
+          stroke={outline}
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+
+        {/* Head with realistic nose/chin/ear + styled short hair */}
+        <path
+          d="M112 60 C108 58 104 56 103 52 L101 47 C99 45 100 42 103 40 C104 33 109 27 118 27 C127 27 132 34 132 43 C132 50 128 55 125 59 L125 66 L112 66 Z"
+          fill={skinLight}
+          stroke={outline}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        {/* Styled dark short hair cap */}
+        <path
+          d="M104 39 C104 28 113 22 123 24 C132 26 136 35 133 45 C131 48 128 48 126 44 C124 41 121 41 119 44 C116 40 111 38 104 39 Z"
+          fill={hair}
+          stroke={outline}
           strokeWidth="1.6"
           strokeLinejoin="round"
         />
 
-        {/* Sculpted Head & Neck (facing left, exact athletic profile) */}
+        {/* Athletic Torso (chest, ribs, abs shading) */}
         <path
-          d="M113 59 C110 56 105 56 103 52 C102 50 103 48 102 46 C100 44 100 42 102 40 C102 33 107 25 116 25 C126 25 132 32 132 42 C132 49 128 54 125 58 L125 65 L112 65 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
+          d="M109 65 C104 70 102 79 104 90 C106 99 108 108 107 116 L136 116 C136 105 135 95 137 84 C138 74 133 66 125 65 Z"
+          fill={skinMid}
+          stroke={outline}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path d="M106 89 C112 92 119 92 124 89" fill="none" stroke={skinShadow} strokeWidth="1.8" />
+        <path d="M111 98 L122 98 M112 105 L122 105" stroke={skinShadow} strokeWidth="1.5" strokeLinecap="round" />
+
+        {/* Athletic Charcoal Shorts */}
+        <path
+          d="M106 114 L137 114 C140 124 140 135 136 146 L110 146 C106 136 105 125 106 114 Z"
+          fill={shorts}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
         />
 
-        {/* Athletic Torso (chest, abs, lower back, glute contour) */}
+        {/* Stretched Front Leg (thigh emerging from shorts, bent knee, calf, foot clasped behind) */}
         <path
-          d="M110 64 C105 68 102 76 103 87 C104 97 107 106 107 118 C107 124 109 130 115 132 L132 131 C138 128 140 120 137 112 C135 104 134 95 136 84 C137 74 133 66 125 64 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        {/* Shorts & chest contour lines */}
-        <path d="M107 113 L136 112" stroke={innerLine} strokeWidth="1.6" />
-        <path d="M105 88 C111 90 117 90 121 88" fill="none" stroke={innerLine} strokeWidth="1.4" />
-
-        {/* Stretched Front/Outer Leg (knee bent, heel pulled to glute) */}
-        <path
-          d="M113 125 C110 144 112 162 118 175 C122 183 130 183 136 176 L158 145 C163 138 167 132 172 128 L178 134 C182 137 185 133 182 128 L172 115 C168 111 163 113 160 119 L144 142 L130 158 C130 146 132 136 134 126 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
+          d="M113 142 C111 158 114 170 121 178 C126 184 133 183 139 175 L160 144 L173 128 L180 135 C184 138 187 134 183 128 L172 115 C168 111 163 113 160 120 L144 143 L131 159 L134 142 Z"
+          fill={skinLight}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
         />
 
-        {/* Targeted Quadriceps Muscle Group (rectus femoris + vastus lateralis) */}
+        {/* Striated Emerald Quadriceps Highlight */}
         <path
-          d="M115 129 C112 144 114 159 119 170 C122 175 127 174 128 168 C129 156 130 142 130 130 C126 127 119 127 115 129 Z"
+          d="M114 134 C112 149 114 163 120 173 C124 178 129 176 130 169 C131 157 132 145 131 134 Z"
           fill={emerald}
-          stroke={emeraldDark}
-          strokeWidth="1.2"
+          stroke={emeraldFiber}
+          strokeWidth="1.4"
           strokeLinejoin="round"
         />
-        {/* Muscle fiber separation + bright highlight */}
         <path
-          d="M121 131 C119 144 120 157 123 169"
+          d="M118 136 C116 149 117 161 121 171 M123 136 C122 149 123 161 125 171"
           fill="none"
-          stroke={emeraldDark}
-          strokeWidth="1.3"
+          stroke={emeraldFiber}
+          strokeWidth="1.1"
           strokeLinecap="round"
         />
         <path
-          d="M117 135 C116 146 117 156 120 165"
+          d="M116 140 C115 150 116 159 119 167"
           fill="none"
           stroke={emeraldHi}
-          strokeWidth="1.6"
+          strokeWidth="1.4"
           strokeLinecap="round"
           opacity="0.85"
         />
 
-        {/* Foreground Arm reaching back to clasp foot/ankle */}
+        {/* Foreground Muscular Arm reaching back to hold foot */}
         <path
-          d="M123 70 C131 70 137 76 138 85 L143 107 L160 123 C164 127 161 133 155 130 L135 114 C132 111 130 108 129 103 L124 85 C121 79 119 72 123 70 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
+          d="M122 70 C131 70 138 77 139 87 L144 108 L161 123 C165 127 162 133 156 130 L135 114 C131 111 129 107 128 102 L123 86 C120 79 118 72 122 70 Z"
+          fill={skinLight}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
         />
-        {/* Deltoid & shorts hem details */}
-        <path d="M120 82 C125 85 131 84 136 81" fill="none" stroke={innerLine} strokeWidth="1.4" />
+        <path d="M122 83 C127 86 133 85 137 82" fill="none" stroke={skinShadow} strokeWidth="1.6" />
       </svg>
     );
   }
@@ -137,89 +154,82 @@ function SculptedAnatomicalSvg({ visualKey }: { visualKey: ExerciseVisualKey }) 
       <svg viewBox="0 0 256 256" className="h-full w-full select-none" role="img" aria-label="Fentes arrière légères">
         <rect width="256" height="256" fill={bg} />
 
-        {/* Rear stepping leg (depth layer, knee hovering above floor) */}
+        {/* Rear stepping leg */}
         <path
-          d="M123 128 L139 166 C142 174 147 179 155 182 L189 194 L196 206 C198 209 203 207 203 202 L198 186 C196 181 192 179 187 177 L157 166 L142 126 Z"
-          fill={depth}
-          stroke={stroke}
-          strokeWidth="1.8"
+          d="M124 134 L140 168 C143 175 148 180 156 183 L189 194 L196 207 C198 210 204 208 203 202 L198 186 L158 167 L144 132 Z"
+          fill={skinShadow}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
         />
 
-        {/* Sculpted Head & Neck (facing left) */}
+        {/* Head + Styled short dark hair */}
         <path
-          d="M107 58 C104 56 99 55 97 51 C96 49 97 47 96 45 C94 43 94 41 96 39 C97 31 102 24 111 24 C121 24 127 31 127 41 C127 48 123 53 120 57 L120 65 L106 65 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-
-        {/* Upright Athletic Torso */}
-        <path
-          d="M104 65 C98 70 97 79 98 90 C99 101 102 110 103 122 C104 130 110 135 119 135 L134 133 C140 129 141 120 137 111 C134 103 132 94 133 83 C133 73 128 65 120 64 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <path d="M103 115 L136 114" stroke={innerLine} strokeWidth="1.6" />
-
-        {/* Front Leg bent at 90 degrees */}
-        <path
-          d="M111 124 L68 136 C59 139 55 145 55 154 L56 202 L43 207 C38 209 37 215 43 216 L71 216 C76 216 78 212 77 207 L75 198 L77 159 L126 146 C135 143 139 134 136 125 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-
-        {/* Highlighted Front Quadriceps */}
-        <path
-          d="M111 128 L70 139 C65 141 64 148 70 150 L114 141 C118 140 118 128 111 128 Z"
-          fill={emerald}
-          stroke={emeraldDark}
-          strokeWidth="1.2"
+          d="M107 58 C103 56 99 54 98 50 L96 45 C94 43 95 40 98 38 C99 31 104 25 113 25 C122 25 127 32 127 41 C127 48 123 53 120 57 L120 65 L106 65 Z"
+          fill={skinLight}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
         />
         <path
-          d="M108 133 L73 142"
-          fill="none"
-          stroke={emeraldHi}
+          d="M99 38 C99 27 108 21 118 23 C127 25 131 33 128 44 C126 46 123 46 121 43 C119 39 115 39 113 42 C110 38 105 37 99 38 Z"
+          fill={hair}
+          stroke={outline}
           strokeWidth="1.6"
-          strokeLinecap="round"
-          opacity="0.85"
-        />
-        <path
-          d="M110 138 L76 146"
-          fill="none"
-          stroke={emeraldDark}
-          strokeWidth="1.2"
-          strokeLinecap="round"
         />
 
-        {/* Highlighted Glute */}
+        {/* Muscular Torso */}
         <path
-          d="M123 121 C134 121 139 131 134 140 C129 145 119 144 116 136 C114 129 117 121 123 121 Z"
+          d="M104 65 C98 70 97 79 99 90 C100 100 103 108 103 116 L134 116 C133 105 132 95 133 83 C133 73 128 65 120 64 Z"
+          fill={skinMid}
+          stroke={outline}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path d="M102 88 C108 91 115 91 120 88" fill="none" stroke={skinShadow} strokeWidth="1.7" />
+
+        {/* Athletic Shorts */}
+        <path
+          d="M102 114 L135 114 C141 124 141 138 134 146 L104 146 C99 136 100 124 102 114 Z"
+          fill={shorts}
+          stroke={outline}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+
+        {/* Front Leg at 90 degrees */}
+        <path
+          d="M106 130 L67 139 C59 142 55 148 55 156 L56 203 L42 208 C37 210 37 216 43 217 L71 217 C76 217 78 213 77 207 L75 198 L77 161 L119 150 Z"
+          fill={skinLight}
+          stroke={outline}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+
+        {/* Striated Emerald Front Quadriceps & Glute */}
+        <path
+          d="M108 131 L69 141 C64 143 64 151 70 153 L112 145 C116 144 115 131 108 131 Z"
           fill={emerald}
-          stroke={emeraldDark}
-          strokeWidth="1.2"
+          stroke={emeraldFiber}
+          strokeWidth="1.4"
         />
-        <path
-          d="M127 125 C132 128 133 134 130 138"
-          fill="none"
-          stroke={emeraldHi}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          opacity="0.8"
-        />
+        <path d="M106 136 L72 145 M108 141 L74 149" stroke={emeraldFiber} strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M104 134 L73 142" stroke={emeraldHi} strokeWidth="1.4" strokeLinecap="round" opacity="0.85" />
 
-        {/* Foreground Arm bent on hip */}
         <path
-          d="M117 72 C125 72 130 78 131 87 L133 103 L121 117 C117 120 112 117 115 111 L122 100 L119 85 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
+          d="M123 122 C134 122 139 132 134 141 C128 146 119 144 116 137 C114 130 117 122 123 122 Z"
+          fill={emerald}
+          stroke={emeraldFiber}
+          strokeWidth="1.3"
+        />
+        <path d="M127 126 C132 129 133 135 130 139" fill="none" stroke={emeraldHi} strokeWidth="1.3" strokeLinecap="round" />
+
+        {/* Foreground Muscular Arm on hip */}
+        <path
+          d="M117 72 C125 72 131 78 132 88 L134 104 L121 117 C117 120 112 117 115 111 L122 100 L119 85 Z"
+          fill={skinLight}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
         />
       </svg>
@@ -231,91 +241,70 @@ function SculptedAnatomicalSvg({ visualKey }: { visualKey: ExerciseVisualKey }) 
       <svg viewBox="0 0 256 256" className="h-full w-full select-none" role="img" aria-label="Dos rond dos creux">
         <rect width="256" height="256" fill={bg} />
 
-        {/* Far arm & knee (depth layer) */}
+        {/* Far arm & knee */}
+        <path d="M170 120 L166 184 L179 186 L181 180 L175 178 L180 122 Z" fill={skinShadow} stroke={outline} strokeWidth="1.8" />
+        <path d="M78 132 L78 184 L48 186 L48 179 L68 176 L67 132 Z" fill={skinShadow} stroke={outline} strokeWidth="1.8" />
+
+        {/* Near kneeling leg */}
         <path
-          d="M170 120 L166 184 L179 186 L181 180 L175 178 L180 122 Z"
-          fill={depth}
-          stroke={stroke}
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M78 132 L78 184 L48 186 L48 179 L68 176 L67 132 Z"
-          fill={depth}
-          stroke={stroke}
-          strokeWidth="1.6"
+          d="M66 132 L84 134 L82 185 C82 190 78 193 72 193 L40 193 C34 193 33 187 38 185 L62 181 L62 146 Z"
+          fill={skinLight}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
         />
 
-        {/* Near Leg kneeling (thigh, knee, shin, foot) */}
-        <path
-          d="M66 122 C60 130 59 144 62 162 L65 186 C66 191 71 193 77 192 L41 192 C35 192 33 186 38 184 L60 180 L58 145 L72 126 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M66 122 L84 128 L82 184 C82 189 78 192 72 192 L65 192 L64 146 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-
-        {/* Arched Athletic Torso (Cat pose spinal mobilization) */}
+        {/* Athletic Torso */}
         <path
           d="M67 122 C84 94 128 86 168 106 C176 110 180 118 176 128 C172 135 164 136 155 133 C130 123 102 124 83 140 C74 144 63 136 67 122 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
+          fill={skinMid}
+          stroke={outline}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        {/* Charcoal shorts on hips */}
+        <path
+          d="M66 120 C75 113 88 113 96 120 L92 142 C82 145 71 144 64 136 Z"
+          fill={shorts}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
         />
 
-        {/* Highlighted Spinal Erectors & Lats along upper/mid/lower back */}
+        {/* Striated Emerald Back / Spine Mobilization */}
         <path
-          d="M78 117 C97 97 132 93 162 108 C166 110 165 117 159 117 C132 106 102 108 86 124 C80 127 74 122 78 117 Z"
+          d="M84 114 C102 96 134 93 162 108 C166 110 165 118 159 118 C133 107 104 109 89 122 C84 124 80 119 84 114 Z"
           fill={emerald}
-          stroke={emeraldDark}
-          strokeWidth="1.2"
+          stroke={emeraldFiber}
+          strokeWidth="1.4"
           strokeLinejoin="round"
         />
-        <path
-          d="M84 116 C103 101 131 99 157 111"
-          fill="none"
-          stroke={emeraldHi}
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          opacity="0.85"
-        />
-        {/* Subtle abdominal core activation */}
-        <path
-          d="M104 125 C119 121 135 122 149 127"
-          fill="none"
-          stroke={emerald}
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          opacity="0.65"
-        />
+        <path d="M89 115 C107 101 133 99 158 112" fill="none" stroke={emeraldHi} strokeWidth="1.4" strokeLinecap="round" opacity="0.85" />
+        <path d="M93 118 C110 105 132 104 155 115" fill="none" stroke={emeraldFiber} strokeWidth="1.1" strokeLinecap="round" />
 
-        {/* Sculpted Head & Neck tilted slightly down (neutral cat stretch) */}
+        {/* Head with styled dark short hair */}
         <path
           d="M174 114 L184 116 C194 114 205 119 208 128 C210 137 204 146 195 147 C189 148 184 144 181 139 L172 132 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
+          fill={skinLight}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
+        />
+        <path
+          d="M183 116 C194 110 208 116 210 128 C211 132 208 134 204 131 C198 126 191 124 184 123 Z"
+          fill={hair}
+          stroke={outline}
+          strokeWidth="1.5"
         />
 
-        {/* Near Supporting Arm planted vertically under shoulder */}
+        {/* Supporting muscular arm */}
         <path
           d="M158 113 C165 111 172 115 173 123 L176 184 L189 187 C193 188 192 193 186 193 L167 193 C163 193 161 189 161 184 L158 130 C155 122 154 115 158 113 Z"
-          fill={body}
-          stroke={stroke}
-          strokeWidth="1.8"
+          fill={skinLight}
+          stroke={outline}
+          strokeWidth="2"
           strokeLinejoin="round"
         />
-        <path d="M84 128 L76 140" stroke={innerLine} strokeWidth="1.4" />
       </svg>
     );
   }
@@ -353,7 +342,7 @@ export function ExerciseVisual({ visualKey, alt, size = 'lg', mirror = false, cl
             draggable={false}
           />
         ) : (
-          <SculptedAnatomicalSvg visualKey={visualKey} />
+          <AthleticCharacterSvg visualKey={visualKey} />
         )}
       </div>
       <div className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-emerald-400/15" />

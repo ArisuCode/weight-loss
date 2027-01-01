@@ -154,12 +154,12 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
                     <p className="mt-0.5 text-[11px] text-slate-400">{block.subtitle}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="tabular-nums rounded-lg bg-[#090D14]/80 px-2.5 py-1 text-xs font-bold text-slate-100 border border-white/5">
-                      {block.rounds > 1 ? `${block.rounds} tours` : `${block.estimatedMinutes} min`}
+                    <div className="tabular-nums rounded-lg bg-[#090D14]/85 px-2.5 py-1 text-[11px] font-extrabold text-emerald-300 border border-emerald-500/25">
+                      {block.rounds > 1 ? `Circuit ×${block.rounds}` : `${block.estimatedMinutes} min`}
                     </div>
                     {block.restBetweenRoundsSec > 0 && (
                       <div className="tabular-nums mt-0.5 text-[10px] font-medium text-slate-400">
-                        Repos {block.restBetweenRoundsSec}s
+                        Repos {block.restBetweenRoundsSec}s / tour
                       </div>
                     )}
                   </div>

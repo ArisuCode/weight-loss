@@ -77,9 +77,15 @@ export function CardioPlayer({
 
   // Completion form
   const [difficulty, setDifficulty] = useState<DifficultyRating>('perfect');
+  const [manualDistanceInput, setManualDistanceInput] = useState('');
   const [notes, setNotes] = useState('');
 
-  const distanceMeters = computeRouteDistanceMeters(route);
+  const gpsDistanceMeters = computeRouteDistanceMeters(route);
+  const parsedManualMeters = parseInt(manualDistanceInput, 10);
+  const distanceMeters =
+    manualDistanceInput.trim().length > 0 && Number.isFinite(parsedManualMeters) && parsedManualMeters >= 0
+      ? parsedManualMeters
+      : gpsDistanceMeters;
   const avgPace = computeAvgPaceSecPerKm(elapsedSec, distanceMeters);
 
   useEffect(() => {
@@ -186,7 +192,7 @@ export function CardioPlayer({
       durationSec: Math.max(30, elapsedSec),
       totalVolume: isIntervals ? round : Math.max(1, Math.round(elapsedSec / 60)),
       difficulty,
-      distanceMeters: distanceMeters > 0 ? distanceMeters : undefined,
+      distanceMeters,
       avgPaceSecPerKm: avgPace,
       route: savedRoute,
       notes: notes.trim() || undefined,
@@ -272,6 +278,22 @@ export function CardioPlayer({
                 <div className="text-[10px] font-semibold text-slate-400">min/km</div>
               </div>
             </div>
+
+            {gpsDistanceMeters === 0 && (
+              <label className="flex items-center justify-between gap-3 rounded-2xl border border-[#243247] bg-[#131A26] px-3.5 py-2.5">
+                <span className="text-xs font-medium text-slate-300">Distance manuelle (mètres)</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={50000}
+                  placeholder="ex: 1200"
+                  value={manualDistanceInput}
+                  onChange={(e) => setManualDistanceInput(e.target.value)}
+                  className="w-28 rounded-xl border border-[#243247] bg-[#090D14] px-3 py-1.5 text-right text-xs font-bold text-emerald-300 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none tabular-nums"
+                />
+              </label>
+            )}
 
             <div className="space-y-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
