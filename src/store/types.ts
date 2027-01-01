@@ -65,6 +65,13 @@ export type DifficultyRating = 'easy' | 'perfect' | 'hard';
 
 export type CardioMode = 'brisk_walk' | 'jogging' | 'intervals';
 
+export interface GpsPoint {
+  lat: number;
+  lng: number;
+  timestamp: number;
+  accuracy?: number;
+}
+
 export interface WorkoutSessionRecord {
   id: string;
   date: string; // YYYY-MM-DD local
@@ -76,6 +83,9 @@ export interface WorkoutSessionRecord {
   difficulty: DifficultyRating;
   addedWeightKg?: number;
   cardioMode?: CardioMode;
+  distanceMeters?: number;
+  avgPaceSecPerKm?: number;
+  route?: GpsPoint[];
   notes?: string;
 }
 

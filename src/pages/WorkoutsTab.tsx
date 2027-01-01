@@ -230,17 +230,17 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
               {
                 id: 'brisk_walk',
                 title: 'Marche rapide',
-                desc: 'Allure soutenue, idéal récupération & perte de gras durable.',
+                desc: 'Allure soutenue + suivi carte GPS, distance (m/km) et tracé.',
               },
               {
                 id: 'jogging',
                 title: 'Footing',
-                desc: 'Endurance fondamentale à rythme respiratoire confortable.',
+                desc: 'Endurance fondamentale avec carte en direct, allure et tracé.',
               },
               {
                 id: 'intervals',
                 title: 'Fractionné',
-                desc: 'Alternance effort / récup personnalisable avec bips audio.',
+                desc: 'Alternance effort / récup personnalisable + carte GPS & bips.',
               },
             ] as { id: CardioMode; title: string; desc: string }[]).map((m) => (
               <button

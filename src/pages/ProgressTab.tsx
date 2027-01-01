@@ -13,6 +13,7 @@ import {
   Download,
   Flame,
   History,
+  Map as MapIcon,
   MapPin,
   Plus,
   RotateCcw,
@@ -20,14 +21,17 @@ import {
   Trash2,
   TrendingDown,
   Upload,
+  X,
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
-import type { DayOfWeek, PlannedSessionType, PrayerMethodId } from '../store/types';
+import type { DayOfWeek, PlannedSessionType, PrayerMethodId, WorkoutSessionRecord } from '../store/types';
 import { exportStateJson, importStateJson, toLocalDateKey } from '../store/storage';
 import { CITY_PRESETS, PRAYER_METHOD_LABELS } from '../services/prayer';
 import { scheduleAllNotifications, triggerHaptic } from '../services/native';
+import { formatDistance, formatPace } from '../services/gps';
 import { ActivityHeatmap } from '../components/ActivityHeatmap';
 import { formatClock } from '../components/CircularTimer';
+import { RouteMap } from '../components/RouteMap';
 
 interface ProgressTabProps {
   onOpenOnboarding: () => void;
@@ -64,6 +68,7 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
 
   const [subTab, setSubTab] = useState<'progress' | 'settings'>('progress');
   const [chartMode, setChartMode] = useState<'weight' | 'waist' | 'both'>('weight');
+  const [selectedWorkout, setSelectedWorkout] = useState<WorkoutSessionRecord | null>(null);
 
   // Quick measurement form
   const [measureDate, setMeasureDate] = useState('');
@@ -469,31 +474,47 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
               </p>
             ) : (
               <div className="space-y-2">
-                {state.workoutHistory.slice(0, 6).map((w) => (
-                  <div
-                    key={w.id}
-                    className="flex items-center justify-between rounded-xl border border-[#1F2A3C]/70 bg-[#090D14]/70 px-3 py-2.5 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <div className="truncate font-semibold text-slate-100">{w.title}</div>
-                      <div className="text-[11px] text-slate-400 tabular-nums">
-                        {w.date} · {formatClock(w.durationSec)}
-                        {w.addedWeightKg ? ` · +${w.addedWeightKg} kg` : ''}
-                      </div>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        w.difficulty === 'easy'
-                          ? 'bg-emerald-500/15 text-emerald-300'
-                          : w.difficulty === 'hard'
-                            ? 'bg-amber-500/15 text-amber-300'
-                            : 'bg-cyan-500/15 text-cyan-300'
+                {state.workoutHistory.slice(0, 8).map((w) => {
+                  const hasRoute = Boolean(w.route && w.route.length >= 2);
+                  return (
+                    <button
+                      key={w.id}
+                      type="button"
+                      onClick={() => {
+                        if (hasRoute) {
+                          triggerHaptic('light');
+                          setSelectedWorkout(w);
+                        }
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl border border-[#1F2A3C]/70 bg-[#090D14]/70 px-3 py-2.5 text-left text-xs ${
+                        hasRoute ? 'transition-colors hover:border-emerald-400/40 active:scale-[0.99]' : 'cursor-default'
                       }`}
                     >
-                      {w.difficulty === 'easy' ? 'Facile' : w.difficulty === 'hard' ? 'Dur' : 'Parfait'}
-                    </span>
-                  </div>
-                ))}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate font-semibold text-slate-100">{w.title}</span>
+                          {hasRoute && <MapIcon className="h-3.5 w-3.5 shrink-0 text-emerald-400" />}
+                        </div>
+                        <div className="text-[11px] text-slate-400 tabular-nums">
+                          {w.date} · {formatClock(w.durationSec)}
+                          {w.distanceMeters ? ` · ${formatDistance(w.distanceMeters)}` : ''}
+                          {w.addedWeightKg ? ` · +${w.addedWeightKg} kg` : ''}
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          w.difficulty === 'easy'
+                            ? 'bg-emerald-500/15 text-emerald-300'
+                            : w.difficulty === 'hard'
+                              ? 'bg-amber-500/15 text-amber-300'
+                              : 'bg-cyan-500/15 text-cyan-300'
+                        }`}
+                      >
+                        {w.difficulty === 'easy' ? 'Facile' : w.difficulty === 'hard' ? 'Dur' : 'Parfait'}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -766,6 +787,73 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
                 : 'Réinitialiser toutes les données'}
             </button>
           </section>
+        </div>
+      )}
+
+      {/* Saved Cardio Route Replay Modal */}
+      {selectedWorkout && selectedWorkout.route && (
+        <div
+          className="fixed inset-0 z-60 flex items-end justify-center bg-black/75 sm:items-center sm:p-4 backdrop-blur-sm"
+          onClick={() => setSelectedWorkout(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="card-oled w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-4 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  Tracé GPS · {selectedWorkout.date}
+                </div>
+                <h3 className="text-base font-extrabold text-white">{selectedWorkout.title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedWorkout(null)}
+                aria-label="Fermer le tracé"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#243247] bg-[#0A0F15] text-slate-300"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <RouteMap
+              route={selectedWorkout.route}
+              fallbackCenter={{
+                lat: state.prayerSettings.latitude,
+                lng: state.prayerSettings.longitude,
+              }}
+              live={false}
+              heightClass="h-56"
+            />
+
+            <div className="grid grid-cols-3 gap-2">
+              <div className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-2.5 text-center">
+                <div className="tabular-nums text-base font-extrabold text-emerald-400">
+                  {formatDistance(selectedWorkout.distanceMeters ?? 0)}
+                </div>
+                <div className="text-[10px] text-slate-400">Distance</div>
+              </div>
+              <div className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-2.5 text-center">
+                <div className="tabular-nums text-base font-extrabold text-white">
+                  {formatClock(selectedWorkout.durationSec)}
+                </div>
+                <div className="text-[10px] text-slate-400">Durée</div>
+              </div>
+              <div className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-2.5 text-center">
+                <div className="tabular-nums text-base font-extrabold text-cyan-300">
+                  {formatPace(selectedWorkout.avgPaceSecPerKm)}
+                </div>
+                <div className="text-[10px] text-slate-400">min/km</div>
+              </div>
+            </div>
+
+            {selectedWorkout.notes && (
+              <p className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-3 text-xs text-slate-300">
+                {selectedWorkout.notes}
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>

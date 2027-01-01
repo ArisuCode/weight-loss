@@ -1,10 +1,34 @@
-import { useEffect, useState } from 'react';
-import { CheckCircle2, Lock, Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  CheckCircle2,
+  Lock,
+  MapPin,
+  Moon,
+  Pause,
+  Play,
+  RotateCcw,
+  Satellite,
+  Unlock,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
-import type { CardioMode, DifficultyRating } from '../store/types';
+import type { CardioMode, DifficultyRating, GpsPoint } from '../store/types';
 import { CircularTimer, formatClock } from './CircularTimer';
+import { RouteMap } from './RouteMap';
 import { playCountdownBeep, playRestEndChime, playSuccessChime, speakFr, unlockAudio } from '../services/audio';
 import { triggerHaptic, useWakeLock } from '../services/native';
+import {
+  compactRoute,
+  computeAvgPaceSecPerKm,
+  computeRouteDistanceMeters,
+  formatDistance,
+  formatPace,
+  shouldAcceptPoint,
+  startGpsWatch,
+  type GpsStatus,
+} from '../services/gps';
 
 interface CardioPlayerProps {
   initialMode: CardioMode;
@@ -39,8 +63,24 @@ export function CardioPlayer({
   const [phaseRemaining, setPhaseRemaining] = useState(effortSec);
   const [finished, setFinished] = useState(false);
 
+  // GPS tracking state
+  const [gpsEnabled, setGpsEnabled] = useState(true);
+  const [gpsStatus, setGpsStatus] = useState<GpsStatus>('searching');
+  const [gpsAccuracy, setGpsAccuracy] = useState<number | undefined>(undefined);
+  const [route, setRoute] = useState<GpsPoint[]>([]);
+  const [pocketMode, setPocketMode] = useState(false);
+
+  const runningRef = useRef(running);
+  const finishedRef = useRef(finished);
+  runningRef.current = running;
+  finishedRef.current = finished;
+
+  // Completion form
   const [difficulty, setDifficulty] = useState<DifficultyRating>('perfect');
   const [notes, setNotes] = useState('');
+
+  const distanceMeters = computeRouteDistanceMeters(route);
+  const avgPace = computeAvgPaceSecPerKm(elapsedSec, distanceMeters);
 
   useEffect(() => {
     unlockAudio();
@@ -48,12 +88,51 @@ export function CardioPlayer({
       speakFr(
         isIntervals
           ? `Fractionné lancé. Tour 1 sur ${rounds}. C’est parti !`
-          : `${MODE_LABELS[initialMode]} lancé. Bon rythme !`,
+          : `${MODE_LABELS[initialMode]} lancé avec suivi GPS. Bon rythme !`,
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Live GPS watcher lifecycle
+  useEffect(() => {
+    if (!gpsEnabled || finished) {
+      if (!gpsEnabled) setGpsStatus('idle');
+      return;
+    }
+
+    let cancelled = false;
+    let stopFn: (() => Promise<void>) | null = null;
+
+    startGpsWatch(
+      (pt) => {
+        if (cancelled || !runningRef.current || finishedRef.current) return;
+        setRoute((prev) => {
+          const last = prev[prev.length - 1];
+          if (!shouldAcceptPoint(last, pt)) return prev;
+          return [...prev, pt];
+        });
+      },
+      (status, acc) => {
+        if (cancelled) return;
+        setGpsStatus(status);
+        if (acc !== undefined) setGpsAccuracy(acc);
+      },
+    ).then((handle) => {
+      if (cancelled) {
+        handle.stop().catch(() => undefined);
+      } else {
+        stopFn = handle.stop;
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      if (stopFn) stopFn().catch(() => undefined);
+    };
+  }, [gpsEnabled, finished]);
+
+  // Timer tick
   useEffect(() => {
     if (!running || finished) return;
     const id = window.setInterval(() => {
@@ -99,6 +178,7 @@ export function CardioPlayer({
 
   const handleSave = () => {
     triggerHaptic('success');
+    const savedRoute = route.length >= 2 ? compactRoute(route) : undefined;
     recordWorkout({
       type: 'cardio',
       cardioMode: initialMode,
@@ -106,27 +186,91 @@ export function CardioPlayer({
       durationSec: Math.max(30, elapsedSec),
       totalVolume: isIntervals ? round : Math.max(1, Math.round(elapsedSec / 60)),
       difficulty,
+      distanceMeters: distanceMeters > 0 ? distanceMeters : undefined,
+      avgPaceSecPerKm: avgPace,
+      route: savedRoute,
       notes: notes.trim() || undefined,
     });
     onClose();
   };
 
+  const fallbackCenter = {
+    lat: state.prayerSettings.latitude,
+    lng: state.prayerSettings.longitude,
+  };
+
+  // OLED Power-Saving Pocket Overlay (keeps Wake Lock & GPS alive with pure black screen)
+  if (pocketMode && !finished) {
+    return (
+      <div className="fixed inset-0 z-60 flex flex-col items-center justify-between bg-black px-6 py-12 text-center select-none">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-600">
+          Mode Poche OLED · GPS Actif
+        </div>
+        <div className="space-y-3">
+          <div className="tabular-nums text-5xl font-extrabold text-emerald-500/80">
+            {formatDistance(distanceMeters)}
+          </div>
+          <div className="tabular-nums text-2xl font-bold text-slate-500">
+            {formatClock(elapsedSec)}
+          </div>
+          <div className="tabular-nums text-xs font-medium text-slate-600">
+            Allure {formatPace(avgPace)} /km
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic('medium');
+            setPocketMode(false);
+          }}
+          className="flex items-center gap-2 rounded-full border border-slate-800 bg-[#0A0F15] px-6 py-3 text-xs font-bold text-slate-400 active:scale-95"
+        >
+          <Unlock className="h-4 w-4 text-emerald-500" />
+          Réveiller l’écran
+        </button>
+      </div>
+    );
+  }
+
+  // Completion Summary Screen
   if (finished) {
     return (
       <div className="fixed inset-0 z-50 flex flex-col bg-[#090D14] px-5 safe-top safe-bottom overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-between py-6">
-          <div className="space-y-5">
+        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-between py-5">
+          <div className="space-y-4">
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-cyan-500/15 text-cyan-400">
-                <CheckCircle2 className="h-9 w-9" />
+              <div className="flex h-14 w-14 items-center justify-center rounded-3xl bg-cyan-500/15 text-cyan-400">
+                <CheckCircle2 className="h-8 w-8" />
               </div>
-              <h2 className="mt-4 text-2xl font-bold text-slate-50">
+              <h2 className="mt-3 text-2xl font-extrabold text-white">
                 {MODE_LABELS[initialMode]} terminé !
               </h2>
-              <p className="tabular-nums mt-1 text-lg font-bold text-cyan-300">
-                {formatClock(elapsedSec)}
-                {isIntervals ? ` · ${rounds} tours` : ''}
-              </p>
+            </div>
+
+            {/* Saved route summary preview */}
+            {route.length > 0 && (
+              <RouteMap route={route} fallbackCenter={fallbackCenter} live={false} heightClass="h-44" />
+            )}
+
+            <div className="grid grid-cols-3 gap-2">
+              <div className="card-oled rounded-2xl p-3 text-center">
+                <div className="tabular-nums text-lg font-extrabold text-emerald-400">
+                  {formatDistance(distanceMeters)}
+                </div>
+                <div className="text-[10px] font-semibold text-slate-400">Distance</div>
+              </div>
+              <div className="card-oled rounded-2xl p-3 text-center">
+                <div className="tabular-nums text-lg font-extrabold text-white">
+                  {formatClock(elapsedSec)}
+                </div>
+                <div className="text-[10px] font-semibold text-slate-400">Durée</div>
+              </div>
+              <div className="card-oled rounded-2xl p-3 text-center">
+                <div className="tabular-nums text-lg font-extrabold text-cyan-300">
+                  {formatPace(avgPace)}
+                </div>
+                <div className="text-[10px] font-semibold text-slate-400">min/km</div>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -158,11 +302,11 @@ export function CardioPlayer({
             <label className="block space-y-1.5">
               <span className="text-xs font-medium text-slate-400">Note rapide (optionnel)</span>
               <textarea
-                rows={3}
+                rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Ex : souffle régulier, bonne énergie malgré la chaleur..."
-                className="w-full rounded-2xl border border-[#1F2A3C] bg-[#131A26] p-3.5 text-sm text-slate-100 placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none"
+                placeholder="Ex : souffle régulier, parcours fluide…"
+                className="w-full rounded-2xl border border-[#1F2A3C] bg-[#131A26] p-3 text-sm text-slate-100 placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none"
               />
             </label>
           </div>
@@ -170,7 +314,7 @@ export function CardioPlayer({
           <button
             type="button"
             onClick={handleSave}
-            className="mt-6 w-full rounded-2xl bg-cyan-500 py-4 text-sm font-bold text-[#090D14] active:scale-[0.98]"
+            className="btn-cyan-glow mt-5 w-full rounded-2xl py-4 text-sm font-extrabold active:scale-[0.98]"
           >
             Sauvegarder la sortie
           </button>
@@ -179,123 +323,197 @@ export function CardioPlayer({
     );
   }
 
+  const gpsBadge =
+    !gpsEnabled
+      ? { label: 'GPS coupé', color: 'text-slate-400 border-[#243247] bg-[#131A26]' }
+      : gpsStatus === 'tracking'
+        ? {
+            label: gpsAccuracy ? `GPS ±${gpsAccuracy}m` : 'GPS actif',
+            color: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/15',
+          }
+        : gpsStatus === 'denied'
+          ? { label: 'GPS refusé', color: 'text-rose-300 border-rose-400/40 bg-rose-500/15' }
+          : gpsStatus === 'unavailable'
+            ? { label: 'GPS indispo', color: 'text-amber-300 border-amber-400/40 bg-amber-500/15' }
+            : { label: 'Recherche GPS…', color: 'text-cyan-300 border-cyan-400/40 bg-cyan-500/15' };
+
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#090D14] safe-top safe-bottom">
-      <div className="mx-auto flex h-full w-full max-w-[430px] flex-col justify-between px-5 pb-5">
-        <div className="flex items-center justify-between">
+      <div className="mx-auto flex h-full w-full max-w-[430px] flex-col justify-between px-4 pb-4">
+        {/* Top bar */}
+        <div className="flex items-center justify-between gap-2 pb-2">
           <button
             type="button"
             onClick={onClose}
             aria-label="Fermer cardio"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#1F2A3C] bg-[#131A26] text-slate-300"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#243247] bg-[#131A26] text-slate-300"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
-          <div className="text-center">
-            <div className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+
+          <div className="text-center min-w-0">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
               {MODE_LABELS[initialMode]}
             </div>
-            <div className="mt-0.5 flex items-center justify-center gap-1 text-[10px] text-slate-500">
+            <div className="mt-0.5 flex items-center justify-center gap-1.5 text-[10px] text-slate-400">
               <Lock className={`h-3 w-3 ${wakeLocked ? 'text-emerald-400' : 'text-slate-500'}`} />
-              {wakeLocked ? 'Écran actif' : 'Veille auto bloquée'}
+              <span>{wakeLocked ? 'Écran actif' : 'Veille bloquée'}</span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => updateAudioSettings({ beepsEnabled: !beepsEnabled })}
-            aria-label="Audio bips"
-            className={`flex h-10 w-10 items-center justify-center rounded-xl border ${
-              beepsEnabled
-                ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300'
-                : 'border-[#1F2A3C] bg-[#131A26] text-slate-500'
-            }`}
-          >
-            {beepsEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
-          </button>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                setPocketMode(true);
+              }}
+              aria-label="Mode poche OLED noir"
+              title="Mode poche éco OLED"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#243247] bg-[#131A26] text-slate-300"
+            >
+              <Moon className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => updateAudioSettings({ beepsEnabled: !beepsEnabled })}
+              aria-label="Audio bips"
+              className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
+                beepsEnabled
+                  ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300'
+                  : 'border-[#243247] bg-[#131A26] text-slate-500'
+              }`}
+            >
+              {beepsEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-col items-center gap-6">
-          {isIntervals ? (
-            <>
+        {/* Live Map + GPS Status */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                setGpsEnabled((e) => !e);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${gpsBadge.color}`}
+            >
+              <Satellite className="h-3 w-3" />
+              {gpsBadge.label}
+            </button>
+            <span className="flex items-center gap-1 text-[11px] text-slate-400">
+              <MapPin className="h-3 w-3 text-emerald-400" />
+              {state.prayerSettings.cityName}
+            </span>
+          </div>
+
+          <RouteMap
+            route={route}
+            fallbackCenter={fallbackCenter}
+            live={running}
+            heightClass={isIntervals ? 'h-40' : 'h-56'}
+          />
+        </div>
+
+        {/* Live Metrics Row (Distance / Temps / Allure) */}
+        <div className="grid grid-cols-3 gap-2 py-2">
+          <div className="card-oled rounded-2xl p-3 text-center">
+            <div className="tabular-nums text-xl font-extrabold text-emerald-400">
+              {formatDistance(distanceMeters)}
+            </div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Distance
+            </div>
+          </div>
+          <div className="card-oled rounded-2xl p-3 text-center">
+            <div className="tabular-nums text-xl font-extrabold text-white">
+              {formatClock(elapsedSec)}
+            </div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Chrono
+            </div>
+          </div>
+          <div className="card-oled rounded-2xl p-3 text-center">
+            <div className="tabular-nums text-xl font-extrabold text-cyan-300">
+              {formatPace(avgPace)}
+            </div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Allure /km
+            </div>
+          </div>
+        </div>
+
+        {/* Interval Ring (shown in Fractionné mode) */}
+        {isIntervals && (
+          <div className="flex items-center justify-center gap-4 py-1">
+            <CircularTimer
+              remainingSec={phaseRemaining}
+              totalSec={phase === 'effort' ? effortSec : restSec}
+              size={128}
+              strokeWidth={9}
+              accent={phase === 'effort' ? 'emerald' : 'cyan'}
+              label={`Tour ${round}/${rounds}`}
+            />
+            <div className="space-y-1.5">
               <span
-                className={`rounded-full px-4 py-1 text-xs font-bold uppercase tracking-wider ${
+                className={`inline-block rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider ${
                   phase === 'effort'
                     ? 'bg-emerald-500/20 text-emerald-300'
                     : 'bg-cyan-500/20 text-cyan-300'
                 }`}
               >
-                {phase === 'effort' ? 'Effort intense' : 'Récupération active'}
+                {phase === 'effort' ? 'Effort intense' : 'Récupération'}
               </span>
-              <CircularTimer
-                remainingSec={phaseRemaining}
-                totalSec={phase === 'effort' ? effortSec : restSec}
-                size={236}
-                strokeWidth={12}
-                accent={phase === 'effort' ? 'emerald' : 'cyan'}
-                label={`Tour ${round} / ${rounds}`}
-                sublabel={`Total ${formatClock(elapsedSec)}`}
-              />
-            </>
-          ) : (
-            <div className="flex flex-col items-center">
-              <span className="mb-3 rounded-full bg-cyan-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-cyan-300">
-                Chrono libre
-              </span>
-              <CircularTimer
-                remainingSec={elapsedSec % 60}
-                totalSec={60}
-                size={236}
-                strokeWidth={12}
-                accent="cyan"
-                label="Temps écoulé"
-                sublabel={formatClock(elapsedSec)}
-              />
-              <div className="tabular-nums mt-4 text-3xl font-extrabold text-slate-50">
-                {formatClock(elapsedSec)}
-              </div>
+              <p className="max-w-[140px] text-xs text-slate-400">
+                {phase === 'effort'
+                  ? 'Maintiens un rythme soutenu jusqu’au bip.'
+                  : 'Marche active et calme ton souffle.'}
+              </p>
             </div>
-          )}
-        </div>
-
-        <div className="space-y-2.5">
-          <div className="grid grid-cols-3 gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('light');
-                setElapsedSec(0);
-                setRound(1);
-                setPhase('effort');
-                setPhaseRemaining(effortSec);
-              }}
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-[#1F2A3C] bg-[#131A26] py-3.5 text-[11px] font-semibold text-slate-300"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Reset
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('medium');
-                setRunning((r) => !r);
-              }}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-cyan-500 py-3.5 text-sm font-bold text-[#090D14]"
-            >
-              {running ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
-              {running ? 'Pause' : 'Go'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRunning(false);
-                setFinished(true);
-              }}
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-emerald-500/35 bg-emerald-500/15 py-3.5 text-[11px] font-bold text-emerald-300"
-            >
-              <CheckCircle2 className="h-4 w-4" />
-              Terminer
-            </button>
           </div>
+        )}
+
+        {/* Controls */}
+        <div className="grid grid-cols-3 gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('light');
+              setElapsedSec(0);
+              setRoute([]);
+              setRound(1);
+              setPhase('effort');
+              setPhaseRemaining(effortSec);
+            }}
+            className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-[#243247] bg-[#131A26] py-3 text-[11px] font-semibold text-slate-300"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Reset
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('medium');
+              setRunning((r) => !r);
+            }}
+            className="btn-cyan-glow flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-extrabold"
+          >
+            {running ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
+            {running ? 'Pause' : 'Go'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRunning(false);
+              setFinished(true);
+            }}
+            className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 py-3 text-[11px] font-extrabold text-emerald-300"
+          >
+            <CheckCircle2 className="h-4 w-4" />
+            Terminer
+          </button>
         </div>
       </div>
     </div>
