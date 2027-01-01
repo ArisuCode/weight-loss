@@ -16,6 +16,7 @@ import {
 import { useAppStore } from '../store/AppStoreContext';
 import type { CardioMode, DifficultyRating, GpsPoint } from '../store/types';
 import { CircularTimer, formatClock } from './CircularTimer';
+import { MiniMusicBar } from './MiniMusicBar';
 import { RouteMap } from './RouteMap';
 import { playCountdownBeep, playRestEndChime, playSuccessChime, speakFr, unlockAudio } from '../services/audio';
 import { triggerHaptic, useWakeLock } from '../services/native';
@@ -410,6 +411,9 @@ export function CardioPlayer({
             </button>
           </div>
         </div>
+
+        {/* Discreet inline music control bar */}
+        <MiniMusicBar variant="player" className="shrink-0" />
 
         {/* Live Map + GPS Status */}
         <div className="space-y-2">

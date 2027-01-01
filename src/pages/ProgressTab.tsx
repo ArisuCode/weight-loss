@@ -16,6 +16,7 @@ import {
   History,
   Map as MapIcon,
   MapPin,
+  Music2,
   Plus,
   RotateCcw,
   Settings,
@@ -25,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
+import { useMusic } from '../store/MusicContext';
 import type { DayOfWeek, PlannedSessionType, PrayerMethodId, WorkoutSessionRecord } from '../store/types';
 import { exportStateJson, importStateJson, toLocalDateKey } from '../store/storage';
 import { CITY_PRESETS, PRAYER_METHOD_LABELS } from '../services/prayer';
@@ -66,6 +68,16 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
     replaceFullState,
     resetAllData,
   } = useAppStore();
+  const {
+    tracks: musicTracks,
+    mode: musicMode,
+    volume: musicVolume,
+    switchOnExerciseChange,
+    openLibrary: openMusicLibrary,
+    setMode: setMusicMode,
+    setVolume: setMusicVolume,
+    setSwitchOnExerciseChange,
+  } = useMusic();
 
   const [subTab, setSubTab] = useState<'progress' | 'settings'>('progress');
   const [chartMode, setChartMode] = useState<'weight' | 'waist' | 'both'>('weight');
@@ -704,6 +716,81 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
                 ))}
               </select>
             </label>
+          </section>
+
+          {/* Local Music Engine (SoundEngine) */}
+          <section className="rounded-3xl border border-[#1F2A3C] bg-[#131A26] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-100">
+                <Music2 className="h-4 w-4 text-emerald-400" />
+                Musique locale (SoundEngine)
+              </h2>
+              <span className="tabular-nums rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                {musicTracks.length} titre{musicTracks.length > 1 ? 's' : ''}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {([
+                { id: 'shuffle5', label: '5-Aléatoire' },
+                { id: 'loop', label: 'Boucle' },
+                { id: 'off', label: 'Coupé' },
+              ] as const).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    setMusicMode(m.id);
+                  }}
+                  className={`rounded-xl border py-2 text-[11px] font-bold transition-colors ${
+                    musicMode === m.id
+                      ? m.id === 'off'
+                        ? 'border-amber-400/60 bg-amber-500/15 text-amber-200'
+                        : m.id === 'loop'
+                          ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
+                          : 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
+                      : 'border-[#1F2A3C] bg-[#090D14] text-slate-400'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-300">Volume musique</span>
+                <span className="tabular-nums font-bold text-emerald-300">
+                  {Math.round(musicVolume * 100)}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(musicVolume * 100)}
+                onChange={(e) => setMusicVolume(Number(e.target.value) / 100)}
+                className="w-full accent-emerald-400"
+              />
+            </div>
+
+            <ToggleRow
+              label="Changer de titre à chaque exercice (crossfade 800 ms)"
+              checked={switchOnExerciseChange}
+              onToggle={() => setSwitchOnExerciseChange(!switchOnExerciseChange)}
+            />
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                openMusicLibrary();
+              }}
+              className="btn-emerald-glow w-full rounded-xl py-2.5 text-xs font-extrabold active:scale-[0.98]"
+            >
+              Ouvrir la bibliothèque MP3 ({musicTracks.length})
+            </button>
           </section>
 
           {/* Local Notifications */}

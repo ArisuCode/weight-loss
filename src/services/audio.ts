@@ -1,5 +1,6 @@
 // Native Web Audio API synthesizer + optional French speechSynthesis coach.
 // Zero external MP3 files required — works 100% offline.
+import { duckMusic, releaseMusicDuck } from './soundEngine';
 
 let audioCtx: AudioContext | null = null;
 
@@ -54,6 +55,7 @@ function playTone(
  * Clean 3-2-1 countdown beep. Pass final=true for higher pitch "GO / End".
  */
 export function playCountdownBeep(final = false): void {
+  duckMusic(final ? 950 : 750);
   if (final) {
     playTone(880, 0.22, 0.2, 'triangle', 0);
   } else {
@@ -65,6 +67,7 @@ export function playCountdownBeep(final = false): void {
  * Pleasant emerald chime when rest ends or a set finishes.
  */
 export function playRestEndChime(): void {
+  duckMusic(1100);
   playTone(587.33, 0.18, 0.16, 'sine', 0); // D5
   playTone(880, 0.28, 0.18, 'sine', 0.12); // A5
 }
@@ -86,6 +89,7 @@ export function playTempoTick(phase: 'down' | 'hold' | 'up'): void {
  * Triumphant chord when completing a workout or daily prayer check-in.
  */
 export function playSuccessChime(): void {
+  duckMusic(1300);
   playTone(523.25, 0.2, 0.15, 'sine', 0); // C5
   playTone(659.25, 0.22, 0.15, 'sine', 0.1); // E5
   playTone(783.99, 0.34, 0.16, 'sine', 0.2); // G5
@@ -99,11 +103,16 @@ export function speakFr(text: string, rate = 1.04): void {
   try {
     const synth = window.speechSynthesis;
     synth.cancel();
+    // Estimate utterance duration as safety fallback for ducking restore
+    const estimatedMs = Math.max(1400, Math.min(6000, text.length * 75));
+    duckMusic(estimatedMs);
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'fr-FR';
     utter.rate = rate;
     utter.pitch = 1.0;
     utter.volume = 0.92;
+    utter.onend = () => releaseMusicDuck(140);
+    utter.onerror = () => releaseMusicDuck(140);
     const voices = synth.getVoices();
     const frVoice = voices.find((v) => v.lang.toLowerCase().startsWith('fr'));
     if (frVoice) utter.voice = frVoice;

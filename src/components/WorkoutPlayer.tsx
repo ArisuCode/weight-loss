@@ -18,10 +18,12 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
+import { useMusic } from '../store/MusicContext';
 import type { DifficultyRating } from '../store/types';
 import { buildRenfoSteps, RENFO_CHAMBRE_BLOCKS, type TempoConfig } from '../data/workouts';
 import { ExerciseVisual } from '../components/ExerciseVisual';
 import { ExerciseGuideModal } from '../components/ExerciseGuideModal';
+import { MiniMusicBar } from '../components/MiniMusicBar';
 import { CircularTimer, formatClock } from '../components/CircularTimer';
 import {
   playCountdownBeep,
@@ -60,6 +62,7 @@ function getTempoSequence(tempo: TempoConfig): TempoPhaseState[] {
 
 export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
   const { state, stats, updateAudioSettings, recordWorkout } = useAppStore();
+  const { onExerciseChange } = useMusic();
   const wakeLocked = useWakeLock(true);
 
   const steps = useMemo(
@@ -101,7 +104,11 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
     setTempoIdx(0);
 
     if (lastAnnouncedStepRef.current !== currentStep.id) {
+      const hadPreviousStep = lastAnnouncedStepRef.current !== null;
       lastAnnouncedStepRef.current = currentStep.id;
+      if (hadPreviousStep && currentStep.kind === 'exercise') {
+        onExerciseChange();
+      }
       if (voiceEnabled) {
         if (currentStep.kind === 'rest') {
           speakFr(`Repos ${currentStep.targetDurationSec} secondes.`);
@@ -114,7 +121,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
         }
       }
     }
-  }, [currentStep, finished, voiceEnabled]);
+  }, [currentStep, finished, onExerciseChange, voiceEnabled]);
 
   // Cleanup TTS on unmount
   useEffect(() => {
@@ -448,7 +455,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
         </div>
 
         {/* Progress Bar & WakeLock Pill */}
-        <div className="mb-3 space-y-1.5">
+        <div className="mb-2 space-y-1.5">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#131A26]">
             <motion.div
               className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400"
@@ -467,6 +474,9 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
             </span>
           </div>
         </div>
+
+        {/* Discreet inline music control bar */}
+        <MiniMusicBar variant="player" className="mb-2 shrink-0" />
 
         {/* Main Content */}
         <div

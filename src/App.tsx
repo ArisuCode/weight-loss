@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AppStoreProvider, useAppStore } from './store/AppStoreContext';
+import { MusicProvider } from './store/MusicContext';
 import type { CardioMode, TabId } from './store/types';
 import { BottomNav } from './components/BottomNav';
+import { MiniMusicBar } from './components/MiniMusicBar';
+import { MusicLibraryModal } from './components/MusicLibraryModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { WorkoutPlayer } from './components/WorkoutPlayer';
 import { CardioPlayer } from './components/CardioPlayer';
@@ -34,6 +37,7 @@ function AppShell() {
         />
 
         <main className="relative z-10 flex-1 px-4 pb-32 safe-top">
+          <MiniMusicBar variant="lobby" className="mb-3" />
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -83,6 +87,7 @@ function AppShell() {
           onClose={() => setCardioSession(null)}
         />
       )}
+      <MusicLibraryModal />
     </div>
   );
 }
@@ -90,7 +95,9 @@ function AppShell() {
 export default function App() {
   return (
     <AppStoreProvider>
-      <AppShell />
+      <MusicProvider>
+        <AppShell />
+      </MusicProvider>
     </AppStoreProvider>
   );
 }
