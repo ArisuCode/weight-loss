@@ -186,7 +186,7 @@ export function NutritionTab() {
         </div>
 
         {/* Filter pills */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex flex-wrap gap-1.5">
           {FILTERS.map((f) => (
             <button
               key={f}
@@ -195,7 +195,7 @@ export function NutritionTab() {
                 triggerHaptic('light');
                 setFilter(f);
               }}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
                 filter === f
                   ? 'border-emerald-400 bg-emerald-500 text-[#090D14]'
                   : 'border-[#1F2A3C] bg-[#131A26] text-slate-300'

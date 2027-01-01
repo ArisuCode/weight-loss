@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 import type { DayOfWeek, PlannedSessionType, PrayerMethodId } from '../store/types';
-import { exportStateJson, importStateJson } from '../store/storage';
+import { exportStateJson, importStateJson, toLocalDateKey } from '../store/storage';
 import { CITY_PRESETS, PRAYER_METHOD_LABELS } from '../services/prayer';
 import { scheduleAllNotifications, triggerHaptic } from '../services/native';
 import { ActivityHeatmap } from '../components/ActivityHeatmap';
@@ -66,6 +66,7 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
   const [chartMode, setChartMode] = useState<'weight' | 'waist' | 'both'>('weight');
 
   // Quick measurement form
+  const [measureDate, setMeasureDate] = useState('');
   const [weightInput, setWeightInput] = useState('');
   const [waistInput, setWaistInput] = useState('');
   const [measureMsg, setMeasureMsg] = useState<string | null>(null);
@@ -97,11 +98,13 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
     if (!Number.isFinite(w) && !Number.isFinite(wa)) return;
     triggerHaptic('success');
     addMeasurement({
+      date: measureDate || undefined,
       weightKg: Number.isFinite(w) ? w : undefined,
       waistCm: Number.isFinite(wa) ? wa : undefined,
     });
     setWeightInput('');
     setWaistInput('');
+    setMeasureDate('');
     setMeasureMsg('Mesure enregistrée !');
     window.setTimeout(() => setMeasureMsg(null), 2500);
   };
@@ -112,7 +115,7 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `nizamfit-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `nizamfit-backup-${toLocalDateKey()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     triggerHaptic('success');
@@ -363,33 +366,44 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
             )}
 
             {/* Quick add measurement */}
-            <div className="grid grid-cols-[1fr_1fr_auto] gap-2 pt-1">
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.1"
-                placeholder="Poids kg"
-                value={weightInput}
-                onChange={(e) => setWeightInput(e.target.value)}
-                className="w-full min-w-0 rounded-xl border border-[#1F2A3C] bg-[#090D14] px-3 py-2.5 text-xs font-semibold text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none tabular-nums"
-              />
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.5"
-                placeholder="Taille cm"
-                value={waistInput}
-                onChange={(e) => setWaistInput(e.target.value)}
-                className="w-full min-w-0 rounded-xl border border-[#1F2A3C] bg-[#090D14] px-3 py-2.5 text-xs font-semibold text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none tabular-nums"
-              />
-              <button
-                type="button"
-                onClick={handleAddMeasurement}
-                aria-label="Ajouter la mesure"
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-[#090D14] active:scale-90"
-              >
-                <Plus className="h-5 w-5" strokeWidth={2.6} />
-              </button>
+            <div className="space-y-2 pt-1">
+              <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  placeholder="Poids kg"
+                  value={weightInput}
+                  onChange={(e) => setWeightInput(e.target.value)}
+                  className="w-full min-w-0 rounded-xl border border-[#1F2A3C] bg-[#090D14] px-3 py-2.5 text-xs font-semibold text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none tabular-nums"
+                />
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.5"
+                  placeholder="Taille cm"
+                  value={waistInput}
+                  onChange={(e) => setWaistInput(e.target.value)}
+                  className="w-full min-w-0 rounded-xl border border-[#1F2A3C] bg-[#090D14] px-3 py-2.5 text-xs font-semibold text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none tabular-nums"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddMeasurement}
+                  aria-label="Ajouter la mesure"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-[#090D14] active:scale-90"
+                >
+                  <Plus className="h-5 w-5" strokeWidth={2.6} />
+                </button>
+              </div>
+              <label className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span>Date de la mesure (défaut : aujourd’hui)</span>
+                <input
+                  type="date"
+                  value={measureDate}
+                  onChange={(e) => setMeasureDate(e.target.value)}
+                  className="rounded-lg border border-[#1F2A3C] bg-[#090D14] px-2 py-1 text-[11px] text-slate-200 focus:border-emerald-500 focus:outline-none tabular-nums"
+                />
+              </label>
             </div>
             {measureMsg && (
               <p className="text-center text-xs font-semibold text-emerald-400">{measureMsg}</p>

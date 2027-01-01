@@ -35,7 +35,7 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
               key={id}
               type="button"
               onClick={() => handleSelect(id)}
-              className="relative flex flex-col items-center gap-1 rounded-xl py-1.5 transition-colors active:scale-95"
+              className="relative flex flex-col items-center gap-1 rounded-xl py-1.5 transition-colors active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
               aria-current={isActive ? 'page' : undefined}
             >
               {isActive && (
