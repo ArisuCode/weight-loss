@@ -24,10 +24,16 @@ function AppShell() {
   } | null>(null);
 
   return (
-    <div className="min-h-dvh w-full bg-[#05070B] text-slate-100">
+    <div className="min-h-dvh w-full bg-[#04060A] text-slate-100">
       {/* Mobile-first OLED shell centered on desktop */}
-      <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[#090D14] shadow-2xl overflow-x-hidden">
-        <main className="flex-1 px-4 pb-24 safe-top">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[#090D14] shadow-[0_0_80px_rgba(0,0,0,0.9)] overflow-x-hidden">
+        {/* Atmospheric top ambient lighting */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_90%_60%_at_50%_-10%,rgba(16,185,129,0.16),rgba(6,182,212,0.05)_52%,transparent_80%)]"
+        />
+
+        <main className="relative z-10 flex-1 px-4 pb-24 safe-top">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -66,13 +72,8 @@ function AppShell() {
         <BottomNav activeTab={activeTab} onChange={setActiveTab} />
       </div>
 
-      {/* Onboarding modal */}
       {showOnboarding && <OnboardingModal onClose={() => setShowOnboarding(false)} />}
-
-      {/* Fullscreen interactive Strength player */}
       {strengthOpen && <WorkoutPlayer onClose={() => setStrengthOpen(false)} />}
-
-      {/* Fullscreen Cardio player */}
       {cardioSession && (
         <CardioPlayer
           initialMode={cardioSession.mode}

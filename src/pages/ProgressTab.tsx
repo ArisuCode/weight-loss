@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -162,10 +162,10 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
     <div className="space-y-5 pb-6">
       <header className="flex items-center justify-between pt-1">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-50">
+          <h1 className="text-2xl font-extrabold tracking-tight text-white">
             {subTab === 'progress' ? 'Progrès' : 'Paramètres'}
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs font-medium text-slate-400">
             {subTab === 'progress'
               ? 'Tendances, volume & assiduité'
               : 'Planning, prières, rappels & sauvegarde'}
@@ -177,7 +177,7 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
             triggerHaptic('light');
             setSubTab((t) => (t === 'progress' ? 'settings' : 'progress'));
           }}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#1F2A3C] bg-[#131A26] text-slate-200"
+          className="card-oled flex h-10 w-10 items-center justify-center rounded-xl text-slate-200"
           aria-label="Basculer entre Progrès et Paramètres"
         >
           {subTab === 'progress' ? <Settings className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
@@ -185,12 +185,12 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
       </header>
 
       {/* Sub-tabs */}
-      <div className="grid grid-cols-2 rounded-2xl border border-[#1F2A3C] bg-[#131A26] p-1">
+      <div className="card-oled grid grid-cols-2 rounded-2xl p-1">
         <button
           type="button"
           onClick={() => setSubTab('progress')}
-          className={`rounded-xl py-2 text-xs font-bold transition-colors ${
-            subTab === 'progress' ? 'bg-emerald-500 text-[#090D14]' : 'text-slate-400'
+          className={`rounded-xl py-2.5 text-xs font-extrabold transition-all ${
+            subTab === 'progress' ? 'btn-emerald-glow' : 'text-slate-400'
           }`}
         >
           Progrès
@@ -198,8 +198,8 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
         <button
           type="button"
           onClick={() => setSubTab('settings')}
-          className={`rounded-xl py-2 text-xs font-bold transition-colors ${
-            subTab === 'settings' ? 'bg-emerald-500 text-[#090D14]' : 'text-slate-400'
+          className={`rounded-xl py-2.5 text-xs font-extrabold transition-all ${
+            subTab === 'settings' ? 'btn-emerald-glow' : 'text-slate-400'
           }`}
         >
           Réglages
@@ -210,31 +210,31 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
         <div className="space-y-4">
           {/* KPI Summary Grid */}
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-2xl border border-[#1F2A3C] bg-[#131A26] p-3.5">
-              <div className="text-[11px] text-slate-400">Pompes (7j / 30j)</div>
-              <div className="tabular-nums mt-1 text-xl font-bold text-emerald-400">
+            <div className="card-oled rounded-2xl p-3.5">
+              <div className="text-[11px] font-medium text-slate-400">Pompes (7j / 30j)</div>
+              <div className="tabular-nums mt-1 text-2xl font-extrabold text-emerald-400">
                 {stats.weeklyPushups}
-                <span className="text-xs font-medium text-slate-400"> / {stats.monthlyPushups}</span>
+                <span className="text-xs font-semibold text-slate-400"> / {stats.monthlyPushups}</span>
               </div>
             </div>
-            <div className="rounded-2xl border border-[#1F2A3C] bg-[#131A26] p-3.5">
-              <div className="text-[11px] text-slate-400">Séances complétées</div>
-              <div className="tabular-nums mt-1 flex items-center gap-2 text-xl font-bold text-cyan-400">
+            <div className="card-oled rounded-2xl p-3.5">
+              <div className="text-[11px] font-medium text-slate-400">Séances complétées</div>
+              <div className="tabular-nums mt-1 flex items-center gap-2 text-2xl font-extrabold text-cyan-400">
                 {stats.totalWorkouts}
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-400">
                   <Flame className="h-3 w-3" /> {stats.streak}j
                 </span>
               </div>
             </div>
-            <div className="rounded-2xl border border-[#1F2A3C] bg-[#131A26] p-3.5">
-              <div className="text-[11px] text-slate-400">Poids actuel</div>
+            <div className="card-oled rounded-2xl p-3.5">
+              <div className="text-[11px] font-medium text-slate-400">Poids actuel</div>
               <div className="tabular-nums mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-bold text-slate-100">
+                <span className="text-xl font-extrabold text-white">
                   {stats.latestWeightKg !== null ? `${stats.latestWeightKg} kg` : '—'}
                 </span>
                 {stats.weightDelta30d !== null && (
                   <span
-                    className={`text-xs font-semibold ${
+                    className={`text-xs font-bold ${
                       stats.weightDelta30d <= 0 ? 'text-emerald-400' : 'text-amber-400'
                     }`}
                   >
@@ -243,15 +243,15 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
                 )}
               </div>
             </div>
-            <div className="rounded-2xl border border-[#1F2A3C] bg-[#131A26] p-3.5">
-              <div className="text-[11px] text-slate-400">Tour de taille</div>
+            <div className="card-oled rounded-2xl p-3.5">
+              <div className="text-[11px] font-medium text-slate-400">Tour de taille</div>
               <div className="tabular-nums mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-bold text-slate-100">
+                <span className="text-xl font-extrabold text-white">
                   {stats.latestWaistCm !== null ? `${stats.latestWaistCm} cm` : '—'}
                 </span>
                 {stats.waistDelta30d !== null && (
                   <span
-                    className={`text-xs font-semibold ${
+                    className={`text-xs font-bold ${
                       stats.waistDelta30d <= 0 ? 'text-emerald-400' : 'text-amber-400'
                     }`}
                   >
@@ -262,8 +262,8 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
             </div>
           </div>
 
-          {/* Recharts Card */}
-          <section className="rounded-3xl border border-[#1F2A3C] bg-[#131A26] p-4 space-y-3">
+          {/* Recharts AreaChart Card */}
+          <section className="card-oled rounded-3xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-slate-100">Évolution (30 jours)</h2>
               <div className="flex rounded-lg bg-[#090D14] p-0.5 text-[11px]">
@@ -297,7 +297,17 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
             ) : (
               <div className="h-56 w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
+                  <AreaChart data={chartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#10B981" stopOpacity={0.35} />
+                        <stop offset="100%" stopColor="#10B981" stopOpacity={0.0} />
+                      </linearGradient>
+                      <linearGradient id="waistAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#06B6D4" stopOpacity={0.32} />
+                        <stop offset="100%" stopColor="#06B6D4" stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
                     <CartesianGrid stroke="#1F2A3C" strokeDasharray="3 3" vertical={false} />
                     <XAxis
                       dataKey="dateLabel"
@@ -328,39 +338,41 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#090D14',
-                        borderColor: '#1F2A3C',
-                        borderRadius: '12px',
+                        borderColor: '#26344A',
+                        borderRadius: '14px',
                         fontSize: '12px',
                         color: '#F1F5F9',
                       }}
                     />
                     {(chartMode === 'weight' || chartMode === 'both') && (
-                      <Line
+                      <Area
                         yAxisId="left"
                         type="monotone"
                         dataKey="weightKg"
                         name="Poids (kg)"
                         stroke="#10B981"
-                        strokeWidth={2.5}
-                        dot={{ fill: '#10B981', r: 4 }}
+                        strokeWidth={2.6}
+                        fill="url(#weightAreaGrad)"
+                        dot={{ fill: '#10B981', r: 4, strokeWidth: 2, stroke: '#090D14' }}
                         activeDot={{ r: 6 }}
                         connectNulls
                       />
                     )}
                     {(chartMode === 'waist' || chartMode === 'both') && (
-                      <Line
+                      <Area
                         yAxisId={chartMode === 'both' ? 'right' : 'left'}
                         type="monotone"
                         dataKey="waistCm"
                         name="Tour de taille (cm)"
                         stroke="#06B6D4"
-                        strokeWidth={2.5}
-                        dot={{ fill: '#06B6D4', r: 4 }}
+                        strokeWidth={2.6}
+                        fill="url(#waistAreaGrad)"
+                        dot={{ fill: '#06B6D4', r: 4, strokeWidth: 2, stroke: '#090D14' }}
                         activeDot={{ r: 6 }}
                         connectNulls
                       />
                     )}
-                  </LineChart>
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
             )}

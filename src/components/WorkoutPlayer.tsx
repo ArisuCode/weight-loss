@@ -366,7 +366,15 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#090D14] safe-top safe-bottom">
-      <div className="mx-auto flex h-full w-full max-w-[430px] flex-col px-4 pb-3">
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-64 transition-colors duration-500 ${
+          currentStep.kind === 'rest'
+            ? 'bg-[radial-gradient(ellipse_90%_65%_at_50%_-10%,rgba(6,182,212,0.22),transparent_75%)]'
+            : 'bg-[radial-gradient(ellipse_90%_65%_at_50%_-10%,rgba(16,185,129,0.22),transparent_75%)]'
+        }`}
+      />
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-[430px] flex-col px-4 pb-3">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-2 pb-2">
           <button
@@ -562,7 +570,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
             <button
               type="button"
               onClick={goNextStep}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3.5 text-sm font-bold text-[#090D14] shadow-[0_0_24px_rgba(16,185,129,0.28)] active:scale-[0.98]"
+              className="btn-emerald-glow flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-extrabold active:scale-[0.98]"
             >
               <CheckCircle2 className="h-5 w-5" />
               Série terminée

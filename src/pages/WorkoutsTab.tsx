@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Footprints, Layers, Minus, Play, Plus, Sparkles, Timer, Volume2 } from 'lucide-react';
+import { ChevronRight, Footprints, Layers, Minus, Play, Plus, Sparkles, Timer, Volume2 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 import type { CardioMode } from '../store/types';
 import {
@@ -21,7 +21,6 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
   const { state } = useAppStore();
   const [subTab, setSubTab] = useState<'strength' | 'cardio'>('strength');
 
-  // Cardio config state
   const [cardioMode, setCardioMode] = useState<CardioMode>('intervals');
   const [effortSec, setEffortSec] = useState(40);
   const [restSec, setRestSec] = useState(20);
@@ -34,21 +33,21 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
   return (
     <div className="space-y-5 pb-6">
       <header className="pt-1">
-        <h1 className="text-xl font-bold tracking-tight text-slate-50">Séances</h1>
-        <p className="text-xs text-slate-400">Coach interactif plein écran, audio &amp; Wake Lock</p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-white">Séances</h1>
+        <p className="text-xs font-medium text-slate-400">Coach interactif plein écran · audio &amp; Wake Lock</p>
       </header>
 
       {/* Mode Switcher */}
-      <div className="grid grid-cols-2 rounded-2xl border border-[#1F2A3C] bg-[#131A26] p-1">
+      <div className="card-oled grid grid-cols-2 rounded-2xl p-1">
         <button
           type="button"
           onClick={() => {
             triggerHaptic('light');
             setSubTab('strength');
           }}
-          className={`rounded-xl py-2.5 text-xs font-bold transition-colors ${
+          className={`rounded-xl py-2.5 text-xs font-extrabold transition-all ${
             subTab === 'strength'
-              ? 'bg-emerald-500 text-[#090D14]'
+              ? 'btn-emerald-glow'
               : 'text-slate-400 hover:text-slate-100'
           }`}
         >
@@ -60,9 +59,9 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
             triggerHaptic('light');
             setSubTab('cardio');
           }}
-          className={`rounded-xl py-2.5 text-xs font-bold transition-colors ${
+          className={`rounded-xl py-2.5 text-xs font-extrabold transition-all ${
             subTab === 'cardio'
-              ? 'bg-cyan-500 text-[#090D14]'
+              ? 'btn-cyan-glow'
               : 'text-slate-400 hover:text-slate-100'
           }`}
         >
@@ -72,91 +71,98 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
 
       {subTab === 'strength' ? (
         <div className="space-y-4">
-          {/* Hero Launch Card */}
-          <div className="relative overflow-hidden rounded-3xl border border-emerald-500/25 bg-[#131A26] p-4">
-            <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-emerald-500/15 blur-2xl" />
-            <div className="relative space-y-3">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-emerald-300">
-                  <Timer className="h-3 w-3" /> {RENFO_TOTAL_MINUTES} min
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#090D14] px-2.5 py-0.5 text-slate-300 border border-[#1F2A3C]">
-                  <Layers className="h-3 w-3 text-cyan-400" /> 5 blocs · Sans sauts
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#090D14] px-2.5 py-0.5 text-slate-300 border border-[#1F2A3C]">
-                  <Volume2 className="h-3 w-3 text-amber-400" /> Tempo &amp; Voix FR
-                </span>
-              </div>
-
-              <div>
-                <h2 className="text-lg font-bold text-slate-50">
-                  Renfo Chambre Silencieux
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Cible Jambes, Dos &amp; Abdos profonds. Zéro impact au sol, idéal en soirée.
-                </p>
-              </div>
-
-              {hasAnyOverload && (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
-                  <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
-                  <span>Surcharge progressive active sur tes séries !</span>
+          {/* Flagship Hero Launch Card */}
+          <div className="card-hero-emerald relative overflow-hidden rounded-3xl p-4 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-emerald-200">
+                    <Timer className="h-3 w-3" /> {RENFO_TOTAL_MINUTES} min
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#090D14]/75 px-2.5 py-0.5 text-cyan-200 border border-white/10">
+                    <Layers className="h-3 w-3" /> 0 saut
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#090D14]/75 px-2.5 py-0.5 text-amber-200 border border-white/10">
+                    <Volume2 className="h-3 w-3" /> Voix FR
+                  </span>
                 </div>
-              )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  unlockAudio();
-                  triggerHaptic('medium');
-                  onStartStrength();
-                }}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3.5 text-sm font-bold text-[#090D14] shadow-[0_0_24px_rgba(16,185,129,0.28)] active:scale-[0.98]"
-              >
-                <Play className="h-4 w-4 fill-current" />
-                Lancer le coach plein écran
-              </button>
+                <div>
+                  <h2 className="text-xl font-extrabold tracking-tight text-white">
+                    Renfo Chambre Silencieux
+                  </h2>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
+                    5 blocs complets Jambes, Dos &amp; Abdos profonds, tempo contrôlé et surcharge progressive.
+                  </p>
+                </div>
+              </div>
             </div>
+
+            {/* Visual preview strip of key movements */}
+            <div className="grid grid-cols-4 gap-2">
+              <ExerciseVisual visualKey="bulgarian_squat" alt="Squats bulgares" size="sm" className="!w-full !h-18" />
+              <ExerciseVisual visualKey="glute_bridge" alt="Pont fessier" size="sm" className="!w-full !h-18" />
+              <ExerciseVisual visualKey="superman_pull" alt="Tirages Superman" size="sm" className="!w-full !h-18" />
+              <ExerciseVisual visualKey="plank" alt="Planche active" size="sm" className="!w-full !h-18" />
+            </div>
+
+            {hasAnyOverload && (
+              <div className="flex items-center gap-2 rounded-2xl border border-emerald-400/35 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-100">
+                <Sparkles className="h-4 w-4 shrink-0 text-emerald-300" />
+                <span>Surcharge progressive active sur tes séries !</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                unlockAudio();
+                triggerHaptic('medium');
+                onStartStrength();
+              }}
+              className="btn-emerald-glow flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-extrabold active:scale-[0.98]"
+            >
+              <Play className="h-4 w-4 fill-current" />
+              Lancer le coach plein écran
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
 
-          {/* 5 Blocks Overview */}
-          <div className="space-y-3">
+          {/* 5 Structured Blocks */}
+          <div className="space-y-3.5">
             {RENFO_CHAMBRE_BLOCKS.map((block, idx) => (
-              <div
-                key={block.id}
-                className="rounded-2xl border border-[#1F2A3C] bg-[#131A26] p-3.5 space-y-2.5"
-              >
+              <div key={block.id} className="card-oled rounded-3xl p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
                       <span
-                        className={`flex h-5 w-5 items-center justify-center rounded-md text-[11px] font-bold ${
+                        className={`flex h-6 w-6 items-center justify-center rounded-lg text-xs font-extrabold ${
                           block.accent === 'emerald'
-                            ? 'bg-emerald-500/20 text-emerald-300'
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
                             : block.accent === 'amber'
-                              ? 'bg-amber-500/20 text-amber-300'
-                              : 'bg-cyan-500/20 text-cyan-300'
+                              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
+                              : 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/30'
                         }`}
                       >
                         {idx + 1}
                       </span>
-                      <h3 className="text-sm font-bold text-slate-100">{block.title}</h3>
+                      <h3 className="text-sm font-extrabold text-white">{block.title}</h3>
                     </div>
                     <p className="mt-0.5 text-[11px] text-slate-400">{block.subtitle}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="tabular-nums text-xs font-bold text-slate-200">
+                    <div className="tabular-nums rounded-lg bg-[#090D14]/80 px-2.5 py-1 text-xs font-bold text-slate-100 border border-white/5">
                       {block.rounds > 1 ? `${block.rounds} tours` : `${block.estimatedMinutes} min`}
                     </div>
                     {block.restBetweenRoundsSec > 0 && (
-                      <div className="tabular-nums text-[10px] text-slate-400">
+                      <div className="tabular-nums mt-0.5 text-[10px] font-medium text-slate-400">
                         Repos {block.restBetweenRoundsSec}s
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-1">
+                <div className="space-y-2">
                   {block.exercises.map((ex) => {
                     const target =
                       ex.mode === 'reps'
@@ -169,24 +175,28 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
                     return (
                       <div
                         key={ex.id}
-                        className="flex items-center gap-3 rounded-xl border border-[#1F2A3C]/80 bg-[#090D14]/80 p-2"
+                        className="flex items-center gap-3 rounded-2xl border border-[#223044] bg-[#0B111C] p-2.5"
                       >
                         <ExerciseVisual visualKey={ex.visualKey} alt={ex.name} size="sm" className="shrink-0" />
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="truncate text-xs font-semibold text-slate-100">
+                            <span className="truncate text-sm font-bold text-slate-100">
                               {ex.name}
                             </span>
                             {hasBonus && (
-                              <span className="shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
-                                +prog
+                              <span className="shrink-0 rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-300">
+                                +PROG
                               </span>
                             )}
                           </div>
-                          <div className="tabular-nums text-[11px] font-medium text-emerald-400">
+                          <div className="tabular-nums text-xs font-bold text-emerald-400">
                             {target}
-                            {ex.tempo ? ` · ${ex.tempo.label}` : ''}
                           </div>
+                          {ex.tempo && (
+                            <div className="text-[11px] font-medium text-cyan-300/85">
+                              Tempo · {ex.tempo.label}
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
@@ -198,7 +208,6 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
         </div>
       ) : (
         <div className="space-y-4">
-          {/* Cardio mode picker */}
           <div className="space-y-2.5">
             {([
               {
@@ -224,38 +233,55 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
                   triggerHaptic('light');
                   setCardioMode(m.id);
                 }}
-                className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition-all ${
+                className={`flex w-full items-center gap-3 rounded-2xl p-4 text-left transition-all ${
                   cardioMode === m.id
-                    ? 'border-cyan-400/60 bg-cyan-500/10'
-                    : 'border-[#1F2A3C] bg-[#131A26]'
+                    ? 'card-hero-cyan'
+                    : 'card-oled'
                 }`}
               >
                 <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                    cardioMode === m.id ? 'bg-cyan-500/25 text-cyan-300' : 'bg-[#090D14] text-slate-400'
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                    cardioMode === m.id
+                      ? 'bg-cyan-400/25 text-cyan-200 border border-cyan-300/35'
+                      : 'bg-[#090D14] text-slate-400 border border-[#243247]'
                   }`}
                 >
                   <Footprints className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-bold text-slate-100">{m.title}</div>
-                  <div className="text-xs text-slate-400">{m.desc}</div>
+                  <div className="text-sm font-extrabold text-white">{m.title}</div>
+                  <div className="mt-0.5 text-xs text-slate-400">{m.desc}</div>
                 </div>
               </button>
             ))}
           </div>
 
           {cardioMode === 'intervals' && (
-            <div className="rounded-2xl border border-[#1F2A3C] bg-[#131A26] p-4 space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <div className="card-oled rounded-3xl p-4 space-y-3">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
                 Réglages du fractionné
               </div>
-              <NumberRow label="Effort (secondes)" value={`${effortSec}s`} onDec={() => setEffortSec((v) => Math.max(15, v - 5))} onInc={() => setEffortSec((v) => Math.min(180, v + 5))} />
-              <NumberRow label="Récupération (secondes)" value={`${restSec}s`} onDec={() => setRestSec((v) => Math.max(10, v - 5))} onInc={() => setRestSec((v) => Math.min(120, v + 5))} />
-              <NumberRow label="Nombre de tours" value={`${rounds}`} onDec={() => setRounds((v) => Math.max(2, v - 1))} onInc={() => setRounds((v) => Math.min(20, v + 1))} />
+              <NumberRow
+                label="Effort (secondes)"
+                value={`${effortSec}s`}
+                onDec={() => setEffortSec((v) => Math.max(15, v - 5))}
+                onInc={() => setEffortSec((v) => Math.min(180, v + 5))}
+              />
+              <NumberRow
+                label="Récupération (secondes)"
+                value={`${restSec}s`}
+                onDec={() => setRestSec((v) => Math.max(10, v - 5))}
+                onInc={() => setRestSec((v) => Math.min(120, v + 5))}
+              />
+              <NumberRow
+                label="Nombre de tours"
+                value={`${rounds}`}
+                onDec={() => setRounds((v) => Math.max(2, v - 1))}
+                onInc={() => setRounds((v) => Math.min(20, v + 1))}
+              />
               <div className="rounded-xl bg-[#090D14] px-3 py-2 text-center text-xs text-slate-400 tabular-nums">
                 Durée estimée :{' '}
-                <span className="font-bold text-cyan-300">
+                <span className="font-extrabold text-cyan-300">
                   {Math.round(((effortSec + restSec) * rounds - restSec) / 60)} min
                 </span>
               </div>
@@ -269,7 +295,7 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
               triggerHaptic('medium');
               onStartCardio({ mode: cardioMode, effortSec, restSec, rounds });
             }}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-cyan-500 py-4 text-sm font-bold text-[#090D14] shadow-[0_0_24px_rgba(6,182,212,0.25)] active:scale-[0.98]"
+            className="btn-cyan-glow flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-sm font-extrabold active:scale-[0.98]"
           >
             <Play className="h-4 w-4 fill-current" />
             Démarrer le chrono cardio
@@ -298,15 +324,15 @@ function NumberRow({
         <button
           type="button"
           onClick={onDec}
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1F2A3C] bg-[#090D14] text-slate-300"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#243247] bg-[#090D14] text-slate-200"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
-        <span className="tabular-nums w-11 text-center text-sm font-bold text-slate-100">{value}</span>
+        <span className="tabular-nums w-11 text-center text-sm font-extrabold text-white">{value}</span>
         <button
           type="button"
           onClick={onInc}
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1F2A3C] bg-[#090D14] text-slate-300"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#243247] bg-[#090D14] text-slate-200"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>

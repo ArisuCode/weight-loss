@@ -33,16 +33,16 @@ export function NutritionTab() {
     <div className="space-y-5 pb-6">
       <header className="flex items-center justify-between pt-1">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-50">Nutrition Simple</h1>
-          <p className="text-xs text-slate-400">Zéro comptage pénible · habitudes durables</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-white">Nutrition Simple</h1>
+          <p className="text-xs font-medium text-slate-400">Zéro comptage pénible · habitudes durables</p>
         </div>
-        <div className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300 tabular-nums">
+        <div className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-1 text-xs font-extrabold text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.2)] tabular-nums">
           {completedChecks}/4
         </div>
       </header>
 
       {/* Morning Sugar Progressive Stepper */}
-      <section className="rounded-3xl border border-[#1F2A3C] bg-[#131A26] p-4 space-y-3">
+      <section className="card-oled rounded-3xl p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-slate-100">Sucre du matin</h2>
@@ -213,7 +213,7 @@ export function NutritionTab() {
               <motion.div
                 layout
                 key={idea.id}
-                className="overflow-hidden rounded-2xl border border-[#1F2A3C] bg-[#131A26]"
+                className="card-oled overflow-hidden rounded-2xl"
               >
                 <button
                   type="button"
