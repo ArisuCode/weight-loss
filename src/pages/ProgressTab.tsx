@@ -20,6 +20,7 @@ import {
   Plus,
   RotateCcw,
   Settings,
+  Timer,
   Trash2,
   TrendingDown,
   Upload,
@@ -65,6 +66,7 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
     updateProfile,
     updatePrayerSettings,
     updateScheduleDay,
+    updateAudioSettings,
     replaceFullState,
     resetAllData,
   } = useAppStore();
@@ -594,6 +596,41 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
                 className="rounded-lg border border-[#1F2A3C] bg-[#090D14] px-2.5 py-1.5 text-xs font-semibold text-slate-100 tabular-nums"
               />
             </label>
+          </section>
+
+          {/* Workout Player Get-Ready Countdown */}
+          <section className="rounded-3xl border border-[#1F2A3C] bg-[#131A26] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-100">
+                <Timer className="h-4 w-4 text-emerald-400" />
+                Préparation avant départ
+              </h2>
+              <span className="tabular-nums rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                {state.audioSettings.prepCountdownSec}s
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Compte à rebours « Prépare-toi » au lancement d’une séance et avant chaque exercice chronométré.
+            </p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {([3, 5, 10] as const).map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    updateAudioSettings({ prepCountdownSec: sec });
+                  }}
+                  className={`rounded-xl border py-2 text-xs font-bold tabular-nums transition-colors ${
+                    state.audioSettings.prepCountdownSec === sec
+                      ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
+                      : 'border-[#1F2A3C] bg-[#090D14] text-slate-400'
+                  }`}
+                >
+                  {sec}s{sec === 3 ? ' (défaut)' : ''}
+                </button>
+              ))}
+            </div>
           </section>
 
           {/* Weekly schedule */}

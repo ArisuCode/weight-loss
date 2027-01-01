@@ -25,6 +25,8 @@ import { ExerciseVisual } from '../components/ExerciseVisual';
 import { ExerciseGuideModal } from '../components/ExerciseGuideModal';
 import { MiniMusicBar } from '../components/MiniMusicBar';
 import { CircularTimer, formatClock } from '../components/CircularTimer';
+import { PrepCountdown } from '../components/PrepCountdown';
+import { usePrepCountdown } from '../hooks/usePrepCountdown';
 import {
   playCountdownBeep,
   playRestEndChime,
@@ -62,7 +64,7 @@ function getTempoSequence(tempo: TempoConfig): TempoPhaseState[] {
 
 export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
   const { state, stats, updateAudioSettings, recordWorkout } = useAppStore();
-  const { onExerciseChange } = useMusic();
+  const { onExerciseChange, duckMusic } = useMusic();
   const wakeLocked = useWakeLock(true);
 
   const steps = useMemo(
@@ -94,7 +96,26 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
   const [tempoIdx, setTempoIdx] = useState(0);
   const lastAnnouncedStepRef = useRef<string | null>(null);
 
-  const { beepsEnabled, voiceEnabled, metronomeEnabled } = state.audioSettings;
+  const { beepsEnabled, voiceEnabled, metronomeEnabled, prepCountdownSec } = state.audioSettings;
+
+  const prevStep = stepIndex > 0 ? steps[stepIndex - 1] : undefined;
+  const needsPrep = Boolean(
+    currentStep &&
+      currentStep.kind === 'exercise' &&
+      (stepIndex === 0 || (currentStep.exercise?.mode === 'time' && prevStep?.kind !== 'rest')),
+  );
+
+  const prep = usePrepCountdown({
+    enabled: needsPrep,
+    triggerKey: currentStep?.id ?? `step-${stepIndex}`,
+    durationSec: prepCountdownSec,
+    paused,
+    finished,
+    beepsEnabled,
+    voiceEnabled,
+    announceName: currentStep?.exercise?.name,
+    duckMusic,
+  });
 
   // Reset step timer & announce exercise on step transition
   useEffect(() => {
@@ -109,7 +130,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
       if (hadPreviousStep && currentStep.kind === 'exercise') {
         onExerciseChange();
       }
-      if (voiceEnabled) {
+      if (voiceEnabled && !needsPrep) {
         if (currentStep.kind === 'rest') {
           speakFr(`Repos ${currentStep.targetDurationSec} secondes.`);
         } else if (currentStep.exercise) {
@@ -121,7 +142,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
         }
       }
     }
-  }, [currentStep, finished, onExerciseChange, voiceEnabled]);
+  }, [currentStep, finished, needsPrep, onExerciseChange, voiceEnabled]);
 
   // Cleanup TTS on unmount
   useEffect(() => {
@@ -144,25 +165,34 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
       return;
     }
 
-    if (currentStep.kind === 'rest' && beepsEnabled) {
-      playRestEndChime();
-    } else if (beepsEnabled) {
-      playCountdownBeep(true);
+    const nextStep = steps[stepIndex + 1];
+    const nextHasPrep = Boolean(
+      nextStep &&
+        nextStep.kind === 'exercise' &&
+        nextStep.exercise?.mode === 'time' &&
+        currentStep.kind !== 'rest',
+    );
+    if (!nextHasPrep) {
+      if (currentStep.kind === 'rest' && beepsEnabled) {
+        playRestEndChime();
+      } else if (beepsEnabled) {
+        playCountdownBeep(true);
+      }
     }
     triggerHaptic('medium');
     setStepIndex((i) => i + 1);
-  }, [beepsEnabled, currentStep, stepIndex, steps.length, voiceEnabled]);
+  }, [beepsEnabled, currentStep, stepIndex, steps, voiceEnabled]);
 
   // Total workout elapsed clock
   useEffect(() => {
-    if (paused || finished) return;
+    if (paused || finished || prep.isCounting) return;
     const id = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
     return () => window.clearInterval(id);
-  }, [paused, finished]);
+  }, [paused, finished, prep.isCounting]);
 
   // Active timed step countdown
   useEffect(() => {
-    if (paused || finished || !isTimed || !currentStep) return;
+    if (paused || finished || prep.isCounting || !isTimed || !currentStep) return;
     const id = window.setInterval(() => {
       setRemainingSec((prev) => {
         const next = prev - 1;
@@ -178,7 +208,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [beepsEnabled, currentStep, finished, goNextStep, isTimed, paused]);
+  }, [beepsEnabled, currentStep, finished, goNextStep, isTimed, paused, prep.isCounting]);
 
   // Tempo metronome tick for controlled rep-based exercises
   const activeTempo = currentStep?.kind === 'exercise' ? currentStep.exercise?.tempo : undefined;
@@ -188,7 +218,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
   );
 
   useEffect(() => {
-    if (paused || finished || !metronomeEnabled || tempoSeq.length === 0) return;
+    if (paused || finished || prep.isCounting || !metronomeEnabled || tempoSeq.length === 0) return;
     const currentTick = tempoSeq[tempoIdx % tempoSeq.length];
     if (beepsEnabled) playTempoTick(currentTick.phase);
     if (voiceEnabled && currentTick.phase === 'up') {
@@ -199,7 +229,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
       setTempoIdx((i) => (i + 1) % tempoSeq.length);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [beepsEnabled, finished, metronomeEnabled, paused, tempoIdx, tempoSeq, voiceEnabled]);
+  }, [beepsEnabled, finished, metronomeEnabled, paused, prep.isCounting, tempoIdx, tempoSeq, voiceEnabled]);
 
   const currentTempoState = tempoSeq.length > 0 ? tempoSeq[tempoIdx % tempoSeq.length] : null;
   const progressPct = Math.round(((stepIndex + (finished ? 1 : 0)) / Math.max(1, steps.length)) * 100);
@@ -503,30 +533,57 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
             </div>
           ) : currentStep.exercise ? (
             <div className="flex w-full flex-col items-center gap-3">
-              {/* Visual */}
+              {/* Visual (always unobstructed, even during get-ready countdown) */}
               {currentStep.exercise.mode === 'time' ? (
-                <div className="relative flex flex-col items-center gap-2">
+                <div className="relative flex w-full flex-col items-center gap-2.5">
                   <ExerciseVisual
                     visualKey={currentStep.exercise.visualKey}
                     alt={currentStep.exercise.name}
                     size="md"
                     mirror={currentStep.exercise.id === 'quad_stretch_right'}
                   />
-                  <CircularTimer
-                    remainingSec={remainingSec}
-                    totalSec={currentStep.targetDurationSec ?? 30}
-                    size={136}
-                    strokeWidth={8}
-                    accent={currentStep.blockAccent}
-                    label="Maintiens"
-                  />
+                  {prep.isVisible ? (
+                    <PrepCountdown
+                      secondsLeft={prep.secondsLeft}
+                      totalSeconds={prep.totalSeconds}
+                      isGoFlash={prep.isGoFlash}
+                      accent={currentStep.blockAccent}
+                      subtitle={`Mets-toi en position · ${formatClock(currentStep.targetDurationSec ?? 30)}`}
+                      paused={paused}
+                      onAdd3s={prep.add3s}
+                      onSkip={prep.skip}
+                    />
+                  ) : (
+                    <CircularTimer
+                      remainingSec={remainingSec}
+                      totalSec={currentStep.targetDurationSec ?? 30}
+                      size={136}
+                      strokeWidth={8}
+                      accent={currentStep.blockAccent}
+                      label="Maintiens"
+                    />
+                  )}
                 </div>
               ) : (
-                <ExerciseVisual
-                  visualKey={currentStep.exercise.visualKey}
-                  alt={currentStep.exercise.name}
-                  size="lg"
-                />
+                <div className="relative flex w-full flex-col items-center gap-2.5">
+                  <ExerciseVisual
+                    visualKey={currentStep.exercise.visualKey}
+                    alt={currentStep.exercise.name}
+                    size={prep.isVisible ? 'md' : 'lg'}
+                  />
+                  {prep.isVisible && (
+                    <PrepCountdown
+                      secondsLeft={prep.secondsLeft}
+                      totalSeconds={prep.totalSeconds}
+                      isGoFlash={prep.isGoFlash}
+                      accent={currentStep.blockAccent}
+                      subtitle={`Mets-toi en position · ${currentStep.targetReps} reps`}
+                      paused={paused}
+                      onAdd3s={prep.add3s}
+                      onSkip={prep.skip}
+                    />
+                  )}
+                </div>
               )}
 
               {/* Title & target */}
@@ -621,7 +678,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
 
         {/* Bottom Controls */}
         <div className="pt-2 space-y-2">
-          {!isTimed && (
+          {!isTimed && !prep.isCounting && (
             <button
               type="button"
               onClick={goNextStep}
@@ -636,7 +693,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
             <button
               type="button"
               onClick={() => handleAdjustTimer(-15)}
-              disabled={!isTimed}
+              disabled={!isTimed || prep.isCounting}
               className="rounded-xl border border-[#1F2A3C] bg-[#131A26] py-3 text-xs font-bold text-slate-200 disabled:opacity-35 active:scale-95 tabular-nums"
             >
               -15s
@@ -655,7 +712,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
             <button
               type="button"
               onClick={() => handleAdjustTimer(15)}
-              disabled={!isTimed}
+              disabled={!isTimed || prep.isCounting}
               className="rounded-xl border border-[#1F2A3C] bg-[#131A26] py-3 text-xs font-bold text-slate-200 disabled:opacity-35 active:scale-95 tabular-nums"
             >
               +15s
@@ -663,7 +720,8 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
             <button
               type="button"
               onClick={goNextStep}
-              className="flex items-center justify-center gap-1 rounded-xl border border-[#1F2A3C] bg-[#131A26] py-3 text-xs font-bold text-amber-300 active:scale-95"
+              disabled={prep.isCounting}
+              className="flex items-center justify-center gap-1 rounded-xl border border-[#1F2A3C] bg-[#131A26] py-3 text-xs font-bold text-amber-300 disabled:opacity-35 active:scale-95"
             >
               <SkipForward className="h-4 w-4" />
               Passer

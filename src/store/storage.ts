@@ -1,4 +1,4 @@
-import type { AppState, DailyLog, DayOfWeek, PlannedSessionType, PrayerId } from './types';
+import type { AppState, DailyLog, DayOfWeek, PlannedSessionType, PrayerId, PrepCountdownSec } from './types';
 
 export const STORAGE_KEY = 'nizamfit_state_v1';
 export const CURRENT_VERSION = 1;
@@ -95,6 +95,7 @@ export function createDefaultState(): AppState {
       beepsEnabled: true,
       voiceEnabled: true,
       metronomeEnabled: true,
+      prepCountdownSec: 3,
     },
   };
 }
@@ -190,6 +191,9 @@ export function migrateState(raw: unknown): AppState {
 
   const restDay = Number(profileRaw.restDay);
   const weighInDay = Number(prayerRaw.weighInDay);
+  const prepSecRaw = Number(audioRaw.prepCountdownSec);
+  const prepCountdownSec: PrepCountdownSec =
+    prepSecRaw === 5 || prepSecRaw === 10 ? prepSecRaw : base.audioSettings.prepCountdownSec;
 
   return {
     version: CURRENT_VERSION,
@@ -243,6 +247,7 @@ export function migrateState(raw: unknown): AppState {
         typeof audioRaw.metronomeEnabled === 'boolean'
           ? audioRaw.metronomeEnabled
           : base.audioSettings.metronomeEnabled,
+      prepCountdownSec,
     },
   };
 }

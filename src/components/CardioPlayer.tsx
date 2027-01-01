@@ -14,11 +14,20 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
+import { useMusic } from '../store/MusicContext';
 import type { CardioMode, DifficultyRating, GpsPoint } from '../store/types';
 import { CircularTimer, formatClock } from './CircularTimer';
 import { MiniMusicBar } from './MiniMusicBar';
+import { PrepCountdown } from './PrepCountdown';
 import { RouteMap } from './RouteMap';
-import { playCountdownBeep, playRestEndChime, playSuccessChime, speakFr, unlockAudio } from '../services/audio';
+import { usePrepCountdown } from '../hooks/usePrepCountdown';
+import {
+  playCountdownBeep,
+  playRestEndChime,
+  playSuccessChime,
+  speakFr,
+  stopSpeech,
+} from '../services/audio';
 import { triggerHaptic, useWakeLock } from '../services/native';
 import {
   compactRoute,
@@ -53,16 +62,30 @@ export function CardioPlayer({
   onClose,
 }: CardioPlayerProps) {
   const { state, updateAudioSettings, recordWorkout } = useAppStore();
+  const { duckMusic } = useMusic();
   const wakeLocked = useWakeLock(true);
-  const { beepsEnabled, voiceEnabled } = state.audioSettings;
+  const { beepsEnabled, voiceEnabled, prepCountdownSec } = state.audioSettings;
 
   const isIntervals = initialMode === 'intervals';
   const [running, setRunning] = useState(true);
+  const [prepResetSeq, setPrepResetSeq] = useState(0);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [round, setRound] = useState(1);
   const [phase, setPhase] = useState<'effort' | 'rest'>('effort');
   const [phaseRemaining, setPhaseRemaining] = useState(effortSec);
   const [finished, setFinished] = useState(false);
+
+  const prep = usePrepCountdown({
+    enabled: true,
+    triggerKey: `cardio-${initialMode}-${prepResetSeq}`,
+    durationSec: prepCountdownSec,
+    paused: !running,
+    finished,
+    beepsEnabled,
+    voiceEnabled,
+    announceName: isIntervals ? `Fractionné, ${rounds} tours` : MODE_LABELS[initialMode],
+    duckMusic,
+  });
 
   // GPS tracking state
   const [gpsEnabled, setGpsEnabled] = useState(true);
@@ -73,8 +96,10 @@ export function CardioPlayer({
 
   const runningRef = useRef(running);
   const finishedRef = useRef(finished);
+  const preppingRef = useRef(prep.isCounting);
   runningRef.current = running;
   finishedRef.current = finished;
+  preppingRef.current = prep.isCounting;
 
   // Completion form
   const [difficulty, setDifficulty] = useState<DifficultyRating>('perfect');
@@ -89,16 +114,9 @@ export function CardioPlayer({
       : gpsDistanceMeters;
   const avgPace = computeAvgPaceSecPerKm(elapsedSec, distanceMeters);
 
+  // Cleanup TTS on unmount
   useEffect(() => {
-    unlockAudio();
-    if (voiceEnabled) {
-      speakFr(
-        isIntervals
-          ? `Fractionné lancé. Tour 1 sur ${rounds}. C’est parti !`
-          : `${MODE_LABELS[initialMode]} lancé avec suivi GPS. Bon rythme !`,
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => stopSpeech();
   }, []);
 
   // Live GPS watcher lifecycle
@@ -113,7 +131,7 @@ export function CardioPlayer({
 
     startGpsWatch(
       (pt) => {
-        if (cancelled || !runningRef.current || finishedRef.current) return;
+        if (cancelled || !runningRef.current || finishedRef.current || preppingRef.current) return;
         setRoute((prev) => {
           const last = prev[prev.length - 1];
           if (!shouldAcceptPoint(last, pt)) return prev;
@@ -139,9 +157,9 @@ export function CardioPlayer({
     };
   }, [gpsEnabled, finished]);
 
-  // Timer tick
+  // Timer tick (waits for get-ready countdown)
   useEffect(() => {
-    if (!running || finished) return;
+    if (!running || finished || prep.isCounting) return;
     const id = window.setInterval(() => {
       setElapsedSec((s) => s + 1);
       if (isIntervals) {
@@ -181,7 +199,7 @@ export function CardioPlayer({
       }
     }, 1000);
     return () => window.clearInterval(id);
-  }, [beepsEnabled, effortSec, finished, isIntervals, phase, restSec, round, rounds, running, voiceEnabled]);
+  }, [beepsEnabled, effortSec, finished, isIntervals, phase, prep.isCounting, restSec, round, rounds, running, voiceEnabled]);
 
   const handleSave = () => {
     triggerHaptic('success');
@@ -438,10 +456,28 @@ export function CardioPlayer({
           <RouteMap
             route={route}
             fallbackCenter={fallbackCenter}
-            live={running}
-            heightClass={isIntervals ? 'h-40' : 'h-56'}
+            live={running && !prep.isCounting}
+            heightClass={isIntervals || prep.isVisible ? 'h-36' : 'h-56'}
           />
         </div>
+
+        {/* Get-Ready Countdown (non-blocking, keeps GPS & map visible) */}
+        {prep.isVisible && (
+          <PrepCountdown
+            secondsLeft={prep.secondsLeft}
+            totalSeconds={prep.totalSeconds}
+            isGoFlash={prep.isGoFlash}
+            accent="cyan"
+            subtitle={
+              isIntervals
+                ? `${effortSec}s effort / ${restSec}s récup · ${rounds} tours`
+                : `${MODE_LABELS[initialMode]} · Suivi GPS prêt`
+            }
+            paused={!running}
+            onAdd3s={prep.add3s}
+            onSkip={prep.skip}
+          />
+        )}
 
         {/* Live Metrics Row (Distance / Temps / Allure) */}
         <div className="grid grid-cols-3 gap-2 py-2">
@@ -512,6 +548,8 @@ export function CardioPlayer({
               setRound(1);
               setPhase('effort');
               setPhaseRemaining(effortSec);
+              setRunning(true);
+              setPrepResetSeq((n) => n + 1);
             }}
             className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-[#243247] bg-[#131A26] py-3 text-[11px] font-semibold text-slate-300"
           >

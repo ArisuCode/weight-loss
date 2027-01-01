@@ -64,6 +64,15 @@ export function playCountdownBeep(final = false): void {
 }
 
 /**
+ * Distinct energetic "GO!" double-tone cue when the get-ready countdown finishes.
+ */
+export function playGoBeep(): void {
+  duckMusic(1050);
+  playTone(880, 0.13, 0.2, 'triangle', 0); // A5
+  playTone(1174.66, 0.25, 0.22, 'triangle', 0.1); // D6
+}
+
+/**
  * Pleasant emerald chime when rest ends or a set finishes.
  */
 export function playRestEndChime(): void {

@@ -103,6 +103,8 @@ export interface MeasurementEntry {
   waistCm?: number;
 }
 
+export type PrepCountdownSec = 3 | 5 | 10;
+
 export interface AppState {
   version: number;
   profile: UserProfile;
@@ -116,5 +118,6 @@ export interface AppState {
     beepsEnabled: boolean;
     voiceEnabled: boolean;
     metronomeEnabled: boolean;
+    prepCountdownSec: PrepCountdownSec;
   };
 }
