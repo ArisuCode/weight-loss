@@ -17,7 +17,6 @@ const config: CapacitorConfig = {
     },
     LocalNotifications: {
       iconColor: '#10B981',
-      smallIcon: 'ic_stat_icon_config_sample',
     },
   },
 };

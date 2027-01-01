@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NizamFit</string>
+    <string name="title_activity_main">NizamFit</string>
+    <string name="package_name">com.nizamfit.app</string>
+    <string name="custom_url_scheme">com.nizamfit.app</string>
+</resources>
