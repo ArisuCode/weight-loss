@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@theme {
+  --color-oled: #090D14;
+  --color-surface: #131A26;
+  --color-surface-elevated: #182233;
+  --color-border-subtle: #1F2A3C;
+  --color-emerald-accent: #10B981;
+  --color-cyan-accent: #06B6D4;
+  --color-amber-accent: #F59E0B;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-oled: #090D14;
+  --bg-surface: #131A26;
+  --bg-surface-elevated: #182233;
+  --border-subtle: #1F2A3C;
+  --accent-emerald: #10B981;
+  --accent-cyan: #06B6D4;
+  --accent-amber: #F59E0B;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--bg-oled);
+  color: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-top {
+  padding-top: max(12px, var(--safe-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(10px, var(--safe-bottom));
+}
+
+/* Custom subtle scrollbars for dark OLED mode */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #1F2A3C;
+  border-radius: 9999px;
+}
+
+/* Animated SVG exercise keyframes */
+@keyframes musclePulse {
+  0%, 100% {
+    opacity: 0.72;
+    filter: drop-shadow(0 0 3px rgba(16, 185, 129, 0.45));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.9));
+  }
+}
+
+@keyframes exBobSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(10px);
+  }
+}
+
+@keyframes exPushup {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(12px) rotate(3deg);
+  }
+}
+
+@keyframes exBridge {
+  0%, 100% {
+    transform: translateY(4px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes exRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes exSwingArm {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes exSwingLeg {
+  0%, 100% {
+    transform: rotate(12deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes exCatCow {
+  0%, 100% {
+    transform: translateY(-3px) scaleY(1.06);
+  }
+  50% {
+    transform: translateY(4px) scaleY(0.92);
+  }
+}
+
+@keyframes exBreathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.anim-muscle {
+  animation: musclePulse 2.1s ease-in-out infinite;
+}
+
+.anim-bob {
+  animation: exBobSlow 2.6s ease-in-out infinite;
+}
+
+.anim-pushup {
+  animation: exPushup 2.4s ease-in-out infinite;
+}
+
+.anim-bridge {
+  animation: exBridge 2.8s ease-in-out infinite;
+}
+
+.anim-rotate {
+  animation: exRotate 5s linear infinite;
+}
+
+.anim-swing-arm {
+  animation: exSwingArm 2.4s ease-in-out infinite;
+}
+
+.anim-swing-leg {
+  animation: exSwingLeg 2.6s ease-in-out infinite;
+}
+
+.anim-catcow {
+  animation: exCatCow 3s ease-in-out infinite;
+}
+
+.anim-breathe {
+  animation: exBreathe 3.2s ease-in-out infinite;
+}
