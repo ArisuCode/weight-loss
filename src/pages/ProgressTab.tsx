@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Area,
   AreaChart,
@@ -796,72 +797,75 @@ export function ProgressTab({ onOpenOnboarding }: ProgressTabProps) {
         </div>
       )}
 
-      {/* Saved Cardio Route Replay Modal */}
-      {selectedWorkout && selectedWorkout.route && (
-        <div
-          className="fixed inset-0 z-60 flex items-end justify-center bg-black/75 sm:items-center sm:p-4 backdrop-blur-sm"
-          onClick={() => setSelectedWorkout(null)}
-        >
+      {/* Saved Cardio Route Replay Modal (portaled above BottomNav) */}
+      {selectedWorkout &&
+        selectedWorkout.route &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="card-oled w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-4 space-y-4"
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 sm:items-center sm:p-4 backdrop-blur-sm"
+            onClick={() => setSelectedWorkout(null)}
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                  Tracé GPS · {selectedWorkout.date}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="card-oled max-h-[90dvh] w-full max-w-[430px] overflow-y-auto overscroll-contain touch-pan-y rounded-t-3xl sm:rounded-3xl p-4 pb-[max(24px,env(safe-area-inset-bottom))] space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                    Tracé GPS · {selectedWorkout.date}
+                  </div>
+                  <h3 className="text-base font-extrabold text-white">{selectedWorkout.title}</h3>
                 </div>
-                <h3 className="text-base font-extrabold text-white">{selectedWorkout.title}</h3>
+                <button
+                  type="button"
+                  onClick={() => setSelectedWorkout(null)}
+                  aria-label="Fermer le tracé"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#243247] bg-[#0A0F15] text-slate-300"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedWorkout(null)}
-                aria-label="Fermer le tracé"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#243247] bg-[#0A0F15] text-slate-300"
-              >
-                <X className="h-4 w-4" />
-              </button>
+
+              <RouteMap
+                route={selectedWorkout.route}
+                fallbackCenter={{
+                  lat: state.prayerSettings.latitude,
+                  lng: state.prayerSettings.longitude,
+                }}
+                live={false}
+                heightClass="h-56"
+              />
+
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-2.5 text-center">
+                  <div className="tabular-nums text-base font-extrabold text-emerald-400">
+                    {formatDistance(selectedWorkout.distanceMeters ?? 0)}
+                  </div>
+                  <div className="text-[10px] text-slate-400">Distance</div>
+                </div>
+                <div className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-2.5 text-center">
+                  <div className="tabular-nums text-base font-extrabold text-white">
+                    {formatClock(selectedWorkout.durationSec)}
+                  </div>
+                  <div className="text-[10px] text-slate-400">Durée</div>
+                </div>
+                <div className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-2.5 text-center">
+                  <div className="tabular-nums text-base font-extrabold text-cyan-300">
+                    {formatPace(selectedWorkout.avgPaceSecPerKm)}
+                  </div>
+                  <div className="text-[10px] text-slate-400">min/km</div>
+                </div>
+              </div>
+
+              {selectedWorkout.notes && (
+                <p className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-3 text-xs text-slate-300">
+                  {selectedWorkout.notes}
+                </p>
+              )}
             </div>
-
-            <RouteMap
-              route={selectedWorkout.route}
-              fallbackCenter={{
-                lat: state.prayerSettings.latitude,
-                lng: state.prayerSettings.longitude,
-              }}
-              live={false}
-              heightClass="h-56"
-            />
-
-            <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-2.5 text-center">
-                <div className="tabular-nums text-base font-extrabold text-emerald-400">
-                  {formatDistance(selectedWorkout.distanceMeters ?? 0)}
-                </div>
-                <div className="text-[10px] text-slate-400">Distance</div>
-              </div>
-              <div className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-2.5 text-center">
-                <div className="tabular-nums text-base font-extrabold text-white">
-                  {formatClock(selectedWorkout.durationSec)}
-                </div>
-                <div className="text-[10px] text-slate-400">Durée</div>
-              </div>
-              <div className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-2.5 text-center">
-                <div className="tabular-nums text-base font-extrabold text-cyan-300">
-                  {formatPace(selectedWorkout.avgPaceSecPerKm)}
-                </div>
-                <div className="text-[10px] text-slate-400">min/km</div>
-              </div>
-            </div>
-
-            {selectedWorkout.notes && (
-              <p className="rounded-xl border border-[#1F2A3C] bg-[#090D14] p-3 text-xs text-slate-300">
-                {selectedWorkout.notes}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

@@ -360,8 +360,8 @@ export function CardioPlayer({
             : { label: 'Recherche GPS…', color: 'text-cyan-300 border-cyan-400/40 bg-cyan-500/15' };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#090D14] safe-top safe-bottom">
-      <div className="mx-auto flex h-full w-full max-w-[430px] flex-col justify-between px-4 pb-4">
+    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain touch-pan-y bg-[#090D14] safe-top safe-bottom">
+      <div className="mx-auto flex min-h-full w-full max-w-[430px] flex-col justify-between gap-2 px-4 pb-5">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-2 pb-2">
           <button

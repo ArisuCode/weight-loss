@@ -469,7 +469,11 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
         </div>
 
         {/* Main Content */}
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 overflow-y-auto py-1">
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y py-1"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+        >
+          <div className="flex min-h-full flex-col items-center justify-center gap-4">
           {currentStep.kind === 'rest' ? (
             <div className="flex flex-col items-center text-center gap-4">
               <span className="rounded-full border border-cyan-500/35 bg-cyan-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cyan-300">
@@ -602,6 +606,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
               </div>
             </div>
           ) : null}
+          </div>
         </div>
 
         {/* Bottom Controls */}

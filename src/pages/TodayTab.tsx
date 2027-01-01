@@ -459,8 +459,7 @@ export function TodayTab({ onStartStrength, onStartCardio }: TodayTabProps) {
                   : state.profile.pushupGoal;
 
             return (
-              <motion.div
-                layout
+              <div
                 key={slot.id}
                 className={`rounded-2xl p-3 transition-all ${
                   done
@@ -586,7 +585,7 @@ export function TodayTab({ onStartStrength, onStartCardio }: TodayTabProps) {
                     </div>
                   </div>
                 )}
-              </motion.div>
+              </div>
             );
           })}
         </div>

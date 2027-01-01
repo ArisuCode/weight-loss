@@ -33,9 +33,9 @@ body,
   background-color: var(--bg-oled);
   color: #f1f5f9;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tabular-nums {

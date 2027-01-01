@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle, ExternalLink, Pause, Play, Wind, X } from 'lucide-react';
 import type { ExerciseVisualKey } from '../data/workouts';
 import { EXERCISE_GUIDES } from '../data/exerciseGuides';
@@ -16,6 +17,14 @@ export function ExerciseGuideModal({ visualKey, onClose }: ExerciseGuideModalPro
   const [autoPlay, setAutoPlay] = useState(true);
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!autoPlay) return;
     const id = window.setInterval(() => {
       setPhase((p) => (p === 0 ? 1 : 0));
@@ -25,9 +34,9 @@ export function ExerciseGuideModal({ visualKey, onClose }: ExerciseGuideModalPro
 
   const youtubeUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(guide.youtubeQuery)}`;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-60 flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 p-0 sm:items-center sm:p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={`Guide d'exécution : ${guide.title}`}
@@ -38,7 +47,7 @@ export function ExerciseGuideModal({ visualKey, onClose }: ExerciseGuideModalPro
         className="card-oled flex max-h-[90dvh] w-full max-w-[430px] flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl"
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#1F2A3C] px-4 py-3.5">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#1F2A3C] px-4 py-3.5">
           <div className="min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
               Guide d’exécution · {guide.viewHint}
@@ -55,8 +64,11 @@ export function ExerciseGuideModal({ visualKey, onClose }: ExerciseGuideModalPro
           </button>
         </div>
 
-        {/* Scrollable body */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-4">
+        {/* Scrollable body (renders cleanly above BottomNav via Portal) */}
+        <div
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain touch-pan-y p-4 pb-[max(28px,env(safe-area-inset-bottom))]"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+        >
           {/* Interactive 2-Phase Trajectory Visualizer */}
           <div className="overflow-hidden rounded-2xl border border-[#243247] bg-[#0A0F15]">
             <div className="h-48 w-full overflow-hidden">
@@ -179,6 +191,7 @@ export function ExerciseGuideModal({ visualKey, onClose }: ExerciseGuideModalPro
           </a>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -232,7 +232,7 @@ export function NutritionTab() {
             const expanded = expandedId === idea.id;
             const isChosen = chosenDinnerId === idea.id;
             return (
-              <motion.div layout key={idea.id} className="card-oled overflow-hidden rounded-2xl">
+              <div key={idea.id} className="card-oled overflow-hidden rounded-2xl">
                 <button
                   type="button"
                   onClick={() => {
@@ -306,7 +306,7 @@ export function NutritionTab() {
                     </button>
                   </div>
                 )}
-              </motion.div>
+              </div>
             );
           })}
         </div>

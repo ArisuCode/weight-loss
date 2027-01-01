@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Assemble Debug APK
+    name: Build Signed Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -70,16 +70,38 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Build Debug APK
+      - name: Prepare persistent signing keystore
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/nizamfit.keystore"
+          echo "NIZAMFIT_KEYSTORE_PATH=$RUNNER_TEMP/nizamfit.keystore" >> "$GITHUB_ENV"
+
+      - name: Build Android APK (auto-incrementing versionCode)
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
+          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          echo "ANDROID_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "ANDROID_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           chmod +x android/gradlew
-          cd android && ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../NizamFit.apk
+          cd android
+          if [ -n "${NIZAMFIT_KEYSTORE_PATH:-}" ] && [ -f "$NIZAMFIT_KEYSTORE_PATH" ]; then
+            ANDROID_VERSION_CODE="$VERSION_CODE" ANDROID_VERSION_NAME="$VERSION_NAME" ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../NizamFit.apk
+          else
+            ANDROID_VERSION_CODE="$VERSION_CODE" ANDROID_VERSION_NAME="$VERSION_NAME" ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../NizamFit.apk
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: nizamfit-debug-apk
+          name: nizamfit-apk
           path: NizamFit.apk
           if-no-files-found: error
           retention-days: 30
@@ -90,12 +112,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
-          NOTES="Dernière build automatique Android de **NizamFit** (commit \`${SHORT_SHA}\`).\n\nTélécharge et installe directement **NizamFit.apk** sur Android (aucun dézippage requis)."
+          NOTES="Build Android **v${ANDROID_VERSION_NAME}** (versionCode \`${ANDROID_VERSION_CODE}\`, commit \`${SHORT_SHA}\`).\n\nSignée avec la clé persistante NizamFit : installe directement **NizamFit.apk** pour mettre à jour l'app sans désinstaller ni perdre tes données."
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest NizamFit.apk --clobber
-            gh release edit latest --target "$GITHUB_SHA" --title "NizamFit Latest (Android APK)" --notes "$(printf "$NOTES")" --latest
+            gh release edit latest --target "$GITHUB_SHA" --title "NizamFit Latest (v${ANDROID_VERSION_NAME})" --notes "$(printf "$NOTES")" --latest
           else
-            gh release create latest NizamFit.apk --target "$GITHUB_SHA" --title "NizamFit Latest (Android APK)" --notes "$(printf "$NOTES")" --latest
+            gh release create latest NizamFit.apk --target "$GITHUB_SHA" --title "NizamFit Latest (v${ANDROID_VERSION_NAME})" --notes "$(printf "$NOTES")" --latest
           fi
 
       - name: Publish versioned GitHub Release on v* tags
