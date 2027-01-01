@@ -472,6 +472,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
                     visualKey={currentStep.exercise.visualKey}
                     alt={currentStep.exercise.name}
                     size="md"
+                    mirror={currentStep.exercise.id === 'quad_stretch_right'}
                   />
                   <CircularTimer
                     remainingSec={remainingSec}

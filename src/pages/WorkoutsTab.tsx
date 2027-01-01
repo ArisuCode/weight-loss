@@ -177,7 +177,13 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
                         key={ex.id}
                         className="flex items-center gap-3 rounded-2xl border border-[#223044] bg-[#0B111C] p-2.5"
                       >
-                        <ExerciseVisual visualKey={ex.visualKey} alt={ex.name} size="sm" className="shrink-0" />
+                        <ExerciseVisual
+                          visualKey={ex.visualKey}
+                          alt={ex.name}
+                          size="sm"
+                          mirror={ex.id === 'quad_stretch_right'}
+                          className="shrink-0"
+                        />
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex items-center gap-1.5">
                             <span className="truncate text-sm font-bold text-slate-100">
