@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, Footprints, Layers, Minus, Play, Plus, Sparkles, Timer, Volume2 } from 'lucide-react';
+import { ChevronRight, Footprints, HelpCircle, Layers, Minus, Play, Plus, Sparkles, Timer, Volume2 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 import type { CardioMode } from '../store/types';
 import {
@@ -7,8 +7,10 @@ import {
   RENFO_TOTAL_MINUTES,
   getEffectiveDuration,
   getEffectiveReps,
+  type ExerciseVisualKey,
 } from '../data/workouts';
 import { ExerciseVisual } from '../components/ExerciseVisual';
+import { ExerciseGuideModal } from '../components/ExerciseGuideModal';
 import { triggerHaptic } from '../services/native';
 import { unlockAudio } from '../services/audio';
 
@@ -20,6 +22,7 @@ interface WorkoutsTabProps {
 export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps) {
   const { state } = useAppStore();
   const [subTab, setSubTab] = useState<'strength' | 'cardio'>('strength');
+  const [guideKey, setGuideKey] = useState<ExerciseVisualKey | null>(null);
 
   const [cardioMode, setCardioMode] = useState<CardioMode>('intervals');
   const [effortSec, setEffortSec] = useState(40);
@@ -173,9 +176,14 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
                       (state.progressionOverrides[ex.id]?.bonusSec ?? 0) > 0;
 
                     return (
-                      <div
+                      <button
                         key={ex.id}
-                        className="flex items-center gap-3 rounded-2xl border border-[#223044] bg-[#0B111C] p-2.5"
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('light');
+                          setGuideKey(ex.visualKey);
+                        }}
+                        className="flex w-full items-center gap-3 rounded-2xl border border-[#223044] bg-[#0B111C] p-2.5 text-left transition-colors hover:border-emerald-400/40 active:scale-[0.99]"
                       >
                         <ExerciseVisual
                           visualKey={ex.visualKey}
@@ -204,7 +212,10 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
                             </div>
                           )}
                         </div>
-                      </div>
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#243247] bg-[#131A26] text-slate-400">
+                          <HelpCircle className="h-4 w-4" />
+                        </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -308,6 +319,8 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
           </button>
         </div>
       )}
+
+      {guideKey && <ExerciseGuideModal visualKey={guideKey} onClose={() => setGuideKey(null)} />}
     </div>
   );
 }

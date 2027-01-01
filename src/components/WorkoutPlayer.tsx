@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   CheckCircle2,
   Flame,
+  HelpCircle,
   Lock,
   Mic,
   MicOff,
@@ -20,6 +21,7 @@ import { useAppStore } from '../store/AppStoreContext';
 import type { DifficultyRating } from '../store/types';
 import { buildRenfoSteps, type TempoConfig } from '../data/workouts';
 import { ExerciseVisual } from '../components/ExerciseVisual';
+import { ExerciseGuideModal } from '../components/ExerciseGuideModal';
 import { CircularTimer, formatClock } from '../components/CircularTimer';
 import {
   playCountdownBeep,
@@ -70,6 +72,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [completedVolume, setCompletedVolume] = useState(0);
   const [showQuitConfirm, setShowQuitConfirm] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [finished, setFinished] = useState(false);
 
   // Summary form state
@@ -493,9 +496,24 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
 
               {/* Title & target */}
               <div className="text-center">
-                <h2 className="text-xl font-bold tracking-tight text-slate-50">
-                  {currentStep.exercise.name}
-                </h2>
+                <div className="flex items-center justify-center gap-2">
+                  <h2 className="text-xl font-bold tracking-tight text-slate-50">
+                    {currentStep.exercise.name}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      setPaused(true);
+                      setShowGuide(true);
+                    }}
+                    aria-label="Comment faire cet exercice"
+                    className="inline-flex items-center gap-1 rounded-full border border-cyan-400/35 bg-cyan-500/12 px-2.5 py-1 text-[11px] font-bold text-cyan-200 active:scale-95"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" />
+                    Guide
+                  </button>
+                </div>
                 {currentStep.exercise.mode === 'reps' && (
                   <div className="mt-1 flex items-center justify-center gap-2">
                     <span className="tabular-nums text-2xl font-extrabold text-emerald-400">
@@ -617,6 +635,14 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
           </div>
         </div>
       </div>
+
+      {/* Exercise Guide Modal */}
+      {showGuide && currentStep?.exercise && (
+        <ExerciseGuideModal
+          visualKey={currentStep.exercise.visualKey}
+          onClose={() => setShowGuide(false)}
+        />
+      )}
 
       {/* Quit confirmation modal */}
       {showQuitConfirm && (

@@ -8,6 +8,7 @@ import {
   Droplets,
   Flame,
   Footprints,
+  HelpCircle,
   Minus,
   Moon,
   Pause,
@@ -25,6 +26,7 @@ import { playCountdownBeep, playSuccessChime, unlockAudio } from '../services/au
 import { scheduleAllNotifications, triggerHaptic } from '../services/native';
 import { RENFO_TOTAL_MINUTES, type ExerciseVisualKey } from '../data/workouts';
 import { ExerciseVisual } from '../components/ExerciseVisual';
+import { ExerciseGuideModal } from '../components/ExerciseGuideModal';
 
 interface TodayTabProps {
   onStartStrength: () => void;
@@ -52,6 +54,7 @@ export function TodayTab({ onStartStrength, onStartCardio }: TodayTabProps) {
 
   const [now, setNow] = useState<Date>(() => new Date());
   const [notifFeedback, setNotifFeedback] = useState<string | null>(null);
+  const [guideKey, setGuideKey] = useState<ExerciseVisualKey | null>(null);
 
   const plankTarget = state.profile.plankGoalSec;
   const [plankSec, setPlankSec] = useState(plankTarget);
@@ -455,21 +458,34 @@ export function TodayTab({ onStartStrength, onStartCardio }: TodayTabProps) {
                     </div>
                   </button>
 
-                  {slot.id !== 'maghrib' && (
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => handleTogglePrayer(slot.id)}
-                      className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95 ${
-                        done
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-                          : isCurrent
-                            ? 'btn-emerald-glow'
-                            : 'border border-[#26344A] bg-[#0B101A] text-slate-200 hover:border-emerald-400/40'
-                      }`}
+                      onClick={() => {
+                        triggerHaptic('light');
+                        setGuideKey(meta.visual);
+                      }}
+                      aria-label={`Comment faire : ${meta.exercise}`}
+                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#243247] bg-[#090D14]/80 text-slate-400 hover:text-cyan-300 active:scale-90"
                     >
-                      {done ? 'Fait ✓' : 'Valider'}
+                      <HelpCircle className="h-4 w-4" />
                     </button>
-                  )}
+                    {slot.id !== 'maghrib' && (
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePrayer(slot.id)}
+                        className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95 ${
+                          done
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                            : isCurrent
+                              ? 'btn-emerald-glow'
+                              : 'border border-[#26344A] bg-[#0B101A] text-slate-200 hover:border-emerald-400/40'
+                        }`}
+                      >
+                        {done ? 'Fait ✓' : 'Valider'}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Integrated Maghrib Plank Mini-Timer */}
@@ -583,6 +599,7 @@ export function TodayTab({ onStartStrength, onStartCardio }: TodayTabProps) {
           </div>
         </div>
       </section>
+      {guideKey && <ExerciseGuideModal visualKey={guideKey} onClose={() => setGuideKey(null)} />}
     </div>
   );
 }
