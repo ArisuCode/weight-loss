@@ -129,30 +129,28 @@ const MOTION_PROFILES: Record<ExerciseVisualKey, MotionProfile> = {
     toStartPill: 'Retour dos rond',
   },
   dead_bug: {
-    kind: 'static',
+    kind: 'dynamic',
     accent: 'emerald',
     toPeakMs: 2000,
     holdPeakMs: 1000,
     toStartMs: 2000,
-    holdStartMs: 500,
-    startPill: 'Départ',
+    holdStartMs: 550,
+    startPill: 'Position 90°',
     toPeakPill: 'Extension 2s',
     holdPeakPill: 'Contrôle 1s',
     toStartPill: 'Retour 2s',
-    staticLabel: 'Abdos profonds · Bas du dos plaqué',
   },
   joint_rotations: {
-    kind: 'static',
+    kind: 'dynamic',
     accent: 'emerald',
     toPeakMs: 1800,
-    holdPeakMs: 600,
+    holdPeakMs: 650,
     toStartMs: 1800,
-    holdStartMs: 500,
-    startPill: 'Épaules',
-    toPeakPill: 'Mobilité',
-    holdPeakPill: 'Hanches',
-    toStartPill: 'Retour',
-    staticLabel: 'Cercles amples · Épaules, hanches, chevilles',
+    holdStartMs: 550,
+    startPill: 'Ouverture',
+    toPeakPill: 'Élévation épaules',
+    holdPeakPill: 'Amplitude haute',
+    toStartPill: 'Retour fluide',
   },
   plank: {
     kind: 'static',
@@ -384,13 +382,14 @@ export function ExerciseMotionDemo({
             <>
               <img
                 src={startSrc}
-                alt={`${guide.title} — position de départ`}
+                alt=""
+                aria-hidden="true"
                 draggable={false}
                 className="pointer-events-none absolute inset-0 h-full w-full object-contain"
               />
               <img
                 src={peakSrc}
-                alt={`${guide.title} — position contraction`}
+                alt={guide.title}
                 draggable={false}
                 className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${
                   mode === 'step' ? 'transition-opacity duration-300 ease-in-out' : ''

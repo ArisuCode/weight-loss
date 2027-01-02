@@ -33,6 +33,7 @@ CANVAS_H = 512
 AnchorMode = Literal[
     "center_bottom",
     "feet_centroid_bottom",
+    "top_centroid_bottom",
     "right_bottom",
     "left_bottom",
     "right_mid",
@@ -126,6 +127,18 @@ def compute_feet_x(mask: np.ndarray, bbox: tuple[int, int, int, int]) -> float:
     return float(xs.mean())
 
 
+def compute_top_x(mask: np.ndarray, bbox: tuple[int, int, int, int]) -> float:
+    """Average X of foreground pixels in the top 10% of the character bbox (local coords)."""
+    x0, y0, x1, y1 = bbox
+    h = max(1, y1 - y0)
+    strip_y = min(y1, y0 + max(4, int(h * 0.10)))
+    sub = mask[y0:strip_y, x0:x1]
+    _, xs = np.where(sub)
+    if len(xs) == 0:
+        return (x1 - x0) / 2.0
+    return float(xs.mean())
+
+
 def compute_right_half_y(mask: np.ndarray, bbox: tuple[int, int, int, int]) -> float:
     """Average Y of foreground pixels in the right 40% of the character bbox (local coords)."""
     x0, y0, x1, y1 = bbox
@@ -197,6 +210,17 @@ def place_pair_aligned(
         target_fx = (min_fx + max_fx) / 2.0 if min_fx <= max_fx else center_x
         lx = round(target_fx - l_fx)
         rx = round(target_fx - r_fx)
+        ly = ground_y - nlh
+        ry = ground_y - nrh
+    elif anchor == "top_centroid_bottom":
+        l_tx = compute_top_x(left_mask, lb) * sl
+        r_tx = compute_top_x(right_mask, rb) * sr
+        if nrw >= nlw:
+            rx = round(center_x - nrw / 2.0)
+            lx = round(rx + r_tx - l_tx)
+        else:
+            lx = round(center_x - nlw / 2.0)
+            rx = round(lx + l_tx - r_tx)
         ly = ground_y - nlh
         ry = ground_y - nrh
     elif anchor == "right_bottom":
@@ -474,6 +498,7 @@ def main() -> None:
     parser.add_argument("--single", nargs=2, metavar=("EXERCISE_ID", "IMAGE_PATH"), help="Process one 1:1 single-pose image")
     parser.add_argument("--anchor", default="center_bottom", help="Anchor mode for --sheet")
     parser.add_argument("--cyan", action="store_true", help="Shift green muscles to cyan #06B6D4 for --single")
+    parser.add_argument("--raw-final", action="store_true", help="Process the 6 final illustrations in raw_exercises/")
     args = parser.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -486,6 +511,50 @@ def main() -> None:
     if args.single:
         ex_id, path_str = args.single
         process_single_image(ex_id, Path(path_str), shift_to_cyan=args.cyan)
+        return
+
+    if args.raw_final:
+        raw_dir = ROOT / "raw_exercises"
+        if not raw_dir.exists():
+            raise FileNotFoundError(f"Missing directory: {raw_dir}")
+
+        sheets: list[tuple[str, Path, AnchorMode]] = [
+            ("joint_rotations", raw_dir / "joint_rotations_sheet.png", "feet_centroid_bottom"),
+            ("cat_cow", raw_dir / "cat_cow_sheet.png", "left_bottom"),
+            ("dead_bug", raw_dir / "dead_bug_sheet.png", "top_centroid_bottom"),
+        ]
+        pairs: list[str] = []
+        for ex_id, path, anchor in sheets:
+            _, peak_path = process_two_pose_sheet(ex_id, path, anchor)
+            pairs.append(ex_id)
+            legacy = OUT_DIR / f"{ex_id}.png"
+            if legacy.exists() and legacy.resolve() != MASTER_REF.resolve():
+                Image.open(peak_path).save(legacy, optimize=True)
+
+        singles = ["plank", "child_pose", "quad_stretch"]
+        for ex_id in singles:
+            peak_path = process_single_image(ex_id, raw_dir / f"{ex_id}.png", shift_to_cyan=False)
+            legacy = OUT_DIR / f"{ex_id}.png"
+            if legacy.exists() and legacy.resolve() != MASTER_REF.resolve():
+                Image.open(peak_path).save(legacy, optimize=True)
+
+        # Build visual QA contact sheet: 3 dynamic rows + 1 static row
+        qa_path = Path("/home/arisu/.gemini/antigravity/brain/c0d4577b-b42c-4e2a-8368-e3418dc03e27/scratch/alignment_check_final6.png")
+        cell = 240
+        sheet = Image.new("RGB", (cell * 3, cell * 4), BG_TUPLE)
+        for r, ex_id in enumerate(pairs):
+            s_im = Image.open(OUT_DIR / f"{ex_id}_start.png").resize((cell, cell), Image.Resampling.LANCZOS)
+            p_im = Image.open(OUT_DIR / f"{ex_id}_peak.png").resize((cell, cell), Image.Resampling.LANCZOS)
+            blend = Image.blend(s_im, p_im, 0.5)
+            sheet.paste(s_im, (0, r * cell))
+            sheet.paste(p_im, (cell, r * cell))
+            sheet.paste(blend, (cell * 2, r * cell))
+        for c, ex_id in enumerate(singles):
+            p_im = Image.open(OUT_DIR / f"{ex_id}_peak.png").resize((cell, cell), Image.Resampling.LANCZOS)
+            sheet.paste(p_im, (c * cell, 3 * cell))
+        qa_path.parent.mkdir(parents=True, exist_ok=True)
+        sheet.save(qa_path)
+        print(f"[qa] Saved final-6 QA contact sheet -> {qa_path}")
         return
 
     # Default batch run for current generated Nano Banana sheets

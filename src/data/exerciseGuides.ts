@@ -182,8 +182,8 @@ export const EXERCISE_GUIDES: Record<ExerciseVisualKey, ExerciseGuide> = {
     title: 'Rotations articulaires',
     viewHint: 'Vue de face',
     muscles: ['Épaules', 'Hanches', 'Chevilles'],
-    phase1Label: 'Épaules & bras',
-    phase2Label: 'Hanches & chevilles',
+    phase1Label: 'Bras ouverts',
+    phase2Label: 'Extension haute',
     startPosition:
       'Debout, pieds largeur d’épaules, posture détendue et colonne allongée.',
     steps: [
