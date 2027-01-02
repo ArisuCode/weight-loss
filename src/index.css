@@ -128,6 +128,35 @@ body,
   animation: liquidShimmer 4.5s ease-in-out infinite;
 }
 
+/* Subtle micro-breathing & active zone glow for static/stretch exercise demos */
+@keyframes exerciseBreath {
+  0%, 100% {
+    transform: scale(1) translateY(0px);
+  }
+  50% {
+    transform: scale(1.024) translateY(-1.5px);
+  }
+}
+
+@keyframes exerciseAuraPulse {
+  0%, 100% {
+    opacity: 0.24;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.56;
+    transform: scale(1.06);
+  }
+}
+
+.anim-exercise-breath {
+  animation: exerciseBreath 4.2s ease-in-out infinite;
+}
+
+.anim-exercise-aura {
+  animation: exerciseAuraPulse 4.2s ease-in-out infinite;
+}
+
 /* Dark OLED styling for Leaflet OpenStreetMap tiles (zero API key) */
 .nizam-leaflet-map {
   background: #090D14 !important;

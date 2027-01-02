@@ -8,6 +8,7 @@ import {
   getEffectiveDuration,
   getEffectiveReps,
   type ExerciseVisualKey,
+  type TempoConfig,
 } from '../data/workouts';
 import { ExerciseVisual } from '../components/ExerciseVisual';
 import { ExerciseGuideModal } from '../components/ExerciseGuideModal';
@@ -22,7 +23,11 @@ interface WorkoutsTabProps {
 export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps) {
   const { state } = useAppStore();
   const [subTab, setSubTab] = useState<'strength' | 'cardio'>('strength');
-  const [guideKey, setGuideKey] = useState<ExerciseVisualKey | null>(null);
+  const [guideSpec, setGuideSpec] = useState<{
+    visualKey: ExerciseVisualKey;
+    tempo?: TempoConfig;
+    mirror?: boolean;
+  } | null>(null);
 
   const [cardioMode, setCardioMode] = useState<CardioMode>('intervals');
   const [effortSec, setEffortSec] = useState(40);
@@ -181,7 +186,11 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
                         type="button"
                         onClick={() => {
                           triggerHaptic('light');
-                          setGuideKey(ex.visualKey);
+                          setGuideSpec({
+                            visualKey: ex.visualKey,
+                            tempo: ex.tempo,
+                            mirror: ex.id === 'quad_stretch_right',
+                          });
                         }}
                         className="flex w-full items-center gap-3 rounded-2xl border border-[#223044] bg-[#0B111C] p-2.5 text-left transition-colors hover:border-emerald-400/40 active:scale-[0.99]"
                       >
@@ -320,7 +329,14 @@ export function WorkoutsTab({ onStartStrength, onStartCardio }: WorkoutsTabProps
         </div>
       )}
 
-      {guideKey && <ExerciseGuideModal visualKey={guideKey} onClose={() => setGuideKey(null)} />}
+      {guideSpec && (
+        <ExerciseGuideModal
+          visualKey={guideSpec.visualKey}
+          tempo={guideSpec.tempo}
+          mirror={guideSpec.mirror}
+          onClose={() => setGuideSpec(null)}
+        />
+      )}
     </div>
   );
 }

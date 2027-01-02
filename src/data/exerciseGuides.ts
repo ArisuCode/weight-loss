@@ -90,7 +90,7 @@ export const EXERCISE_GUIDES: Record<ExerciseVisualKey, ExerciseGuide> = {
   superman_pull: {
     visualKey: 'superman_pull',
     title: 'Tirages Superman (Prone W-Pulls)',
-    viewHint: 'Vue de dessus (au sol)',
+    viewHint: 'Vue 3/4 au sol',
     muscles: ['Haut du dos', 'Omoplates', 'Arrière d’épaules'],
     phase1Label: 'Bras en Y devant',
     phase2Label: 'Tirage coudes en W',
@@ -108,7 +108,7 @@ export const EXERCISE_GUIDES: Record<ExerciseVisualKey, ExerciseGuide> = {
   reverse_snow_angel: {
     visualKey: 'reverse_snow_angel',
     title: 'Anges inversés au sol (Reverse Snow Angels)',
-    viewHint: 'Vue de dessus (au sol)',
+    viewHint: 'Vue 3/4 au sol',
     muscles: ['Trapèzes', 'Rhomboïdes', 'Arrière d’épaules'],
     phase1Label: 'Mains devant la tête',
     phase2Label: 'Balayage vers hanches',

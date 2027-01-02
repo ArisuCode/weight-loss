@@ -1,20 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, ExternalLink, Pause, Play, Wind, X } from 'lucide-react';
-import type { ExerciseVisualKey } from '../data/workouts';
+import { AlertTriangle, ExternalLink, Wind, X } from 'lucide-react';
+import type { ExerciseVisualKey, TempoConfig } from '../data/workouts';
 import { EXERCISE_GUIDES } from '../data/exerciseGuides';
-import { MovementDiagram } from './MovementDiagram';
-import { triggerHaptic } from '../services/native';
+import { ExerciseMotionDemo } from './ExerciseMotionDemo';
 
 interface ExerciseGuideModalProps {
   visualKey: ExerciseVisualKey;
+  tempo?: TempoConfig;
+  mirror?: boolean;
   onClose: () => void;
 }
 
-export function ExerciseGuideModal({ visualKey, onClose }: ExerciseGuideModalProps) {
+export function ExerciseGuideModal({
+  visualKey,
+  tempo,
+  mirror = false,
+  onClose,
+}: ExerciseGuideModalProps) {
   const guide = EXERCISE_GUIDES[visualKey];
-  const [phase, setPhase] = useState<0 | 1>(0);
-  const [autoPlay, setAutoPlay] = useState(true);
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -23,14 +27,6 @@ export function ExerciseGuideModal({ visualKey, onClose }: ExerciseGuideModalPro
       document.body.style.overflow = prevOverflow;
     };
   }, []);
-
-  useEffect(() => {
-    if (!autoPlay) return;
-    const id = window.setInterval(() => {
-      setPhase((p) => (p === 0 ? 1 : 0));
-    }, 1500);
-    return () => window.clearInterval(id);
-  }, [autoPlay]);
 
   const youtubeUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(guide.youtubeQuery)}`;
 
@@ -69,59 +65,8 @@ export function ExerciseGuideModal({ visualKey, onClose }: ExerciseGuideModalPro
           className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain touch-pan-y p-4 pb-[max(28px,env(safe-area-inset-bottom))]"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
-          {/* Interactive 2-Phase Trajectory Visualizer */}
-          <div className="overflow-hidden rounded-2xl border border-[#243247] bg-[#0A0F15]">
-            <div className="h-48 w-full overflow-hidden">
-              <MovementDiagram visualKey={visualKey} phase={phase} />
-            </div>
-
-            {/* Phase Selector & Auto-Play Bar */}
-            <div className="flex items-center justify-between gap-2 border-t border-[#1F2A3C] bg-[#0E1522] px-3 py-2">
-              <div className="grid flex-1 grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('light');
-                    setAutoPlay(false);
-                    setPhase(0);
-                  }}
-                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors ${
-                    phase === 0
-                      ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
-                      : 'bg-[#090D14] text-slate-400'
-                  }`}
-                >
-                  1. {guide.phase1Label}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('light');
-                    setAutoPlay(false);
-                    setPhase(1);
-                  }}
-                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors ${
-                    phase === 1
-                      ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
-                      : 'bg-[#090D14] text-slate-400'
-                  }`}
-                >
-                  2. {guide.phase2Label}
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('light');
-                  setAutoPlay((a) => !a);
-                }}
-                aria-label={autoPlay ? 'Mettre en pause l’animation' : 'Lire l’animation'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#243247] bg-[#090D14] text-emerald-300"
-              >
-                {autoPlay ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 fill-current" />}
-              </button>
-            </div>
-          </div>
+          {/* Unified 2-Pose / Breathing Motion Demo */}
+          <ExerciseMotionDemo exerciseId={visualKey} tempo={tempo} mirror={mirror} />
 
           {/* Targeted muscles chips */}
           <div className="flex flex-wrap gap-1.5">

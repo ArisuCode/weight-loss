@@ -21,7 +21,7 @@ import { useAppStore } from '../store/AppStoreContext';
 import { useMusic } from '../store/MusicContext';
 import type { DifficultyRating } from '../store/types';
 import { buildRenfoSteps, RENFO_CHAMBRE_BLOCKS, type TempoConfig } from '../data/workouts';
-import { ExerciseVisual } from '../components/ExerciseVisual';
+import { ExerciseMotionDemo } from '../components/ExerciseMotionDemo';
 import { ExerciseGuideModal } from '../components/ExerciseGuideModal';
 import { MiniMusicBar } from '../components/MiniMusicBar';
 import { CircularTimer, formatClock } from '../components/CircularTimer';
@@ -533,14 +533,15 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
             </div>
           ) : currentStep.exercise ? (
             <div className="flex w-full flex-col items-center gap-3">
-              {/* Visual (always unobstructed, even during get-ready countdown) */}
+              {/* Live Unified Motion Demo (always unobstructed, during 3s prep countdown & active exercise) */}
               {currentStep.exercise.mode === 'time' ? (
                 <div className="relative flex w-full flex-col items-center gap-2.5">
-                  <ExerciseVisual
-                    visualKey={currentStep.exercise.visualKey}
-                    alt={currentStep.exercise.name}
-                    size="md"
+                  <ExerciseMotionDemo
+                    exerciseId={currentStep.exercise.visualKey}
+                    tempo={currentStep.exercise.tempo}
                     mirror={currentStep.exercise.id === 'quad_stretch_right'}
+                    paused={paused}
+                    compact
                   />
                   {prep.isVisible ? (
                     <PrepCountdown
@@ -557,7 +558,7 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
                     <CircularTimer
                       remainingSec={remainingSec}
                       totalSec={currentStep.targetDurationSec ?? 30}
-                      size={136}
+                      size={128}
                       strokeWidth={8}
                       accent={currentStep.blockAccent}
                       label="Maintiens"
@@ -566,10 +567,11 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
                 </div>
               ) : (
                 <div className="relative flex w-full flex-col items-center gap-2.5">
-                  <ExerciseVisual
-                    visualKey={currentStep.exercise.visualKey}
-                    alt={currentStep.exercise.name}
-                    size={prep.isVisible ? 'md' : 'lg'}
+                  <ExerciseMotionDemo
+                    exerciseId={currentStep.exercise.visualKey}
+                    tempo={currentStep.exercise.tempo}
+                    paused={paused}
+                    compact
                   />
                   {prep.isVisible && (
                     <PrepCountdown
@@ -734,6 +736,8 @@ export function WorkoutPlayer({ onClose }: WorkoutPlayerProps) {
       {showGuide && currentStep?.exercise && (
         <ExerciseGuideModal
           visualKey={currentStep.exercise.visualKey}
+          tempo={currentStep.exercise.tempo}
+          mirror={currentStep.exercise.id === 'quad_stretch_right'}
           onClose={() => setShowGuide(false)}
         />
       )}
